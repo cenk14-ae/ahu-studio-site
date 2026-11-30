@@ -45,6 +45,7 @@
   }
   function perdeKaldir(cb){ if (!PERDE || perdeKalkti) { if (cb) cb(); return; } perdeKalkti = true; PERDE.bitir(cb); }
   let kip = 'giris', acik = false, sayac = null, kontrolde = false, ZAYIF_SIFRE = false;
+  let ANA = null, KART_ACILIYOR = false;   // ana sayfa bağlamı (karttan sayfa yenilemeden açma)
 
   function mesaj(m, tur){ const e = $('mesaj'); e.textContent = m || ''; e.className = 'mesaj' + (m ? ' goster ' + (tur||'bilgi') : ''); }
   function goster(bolum){
@@ -519,8 +520,14 @@
       if (window.EtkinlikKaydi) EtkinlikKaydi.baslat({ sb, program: null });   // ETKİNLİK KAYDI: ana sayfa ziyareti
       anaSayfa(oturum, d, izinli); return;
     }
+    return programiAc(oturum, d, izinli, secilen || izinli[0], prm);
+  }
 
-    const program = secilen || izinli[0];
+  // Programı indirip açar. Sayfa yüklenirken (?ac=) ve ana sayfada karta tıklanınca (sayfa YENİLENMEDEN) çağrılır.
+  // 30.11.2026 Cenk: «sitemizde kartlardan hangisini seçersem seçiyim önce ana giriş ekranına yönlendirip ordan kartı
+  // açıyor» — kart düz bağlantıydı, tıklama sayfayı baştan yüklüyordu (giriş ekranı + oturum/lisans denetimi yeniden).
+  async function programiAc(oturum, d, izinli, program, prm){
+    $('ana_sayfa').hidden = true;
     $('menu_ana').hidden = !(d.yonetici || izinli.length > 1);
     ANTET_AD = d.ad || '';
     DEMO = !!d.demo && !d.yonetici;
@@ -571,6 +578,7 @@
       if (window.EtkinlikKaydi) EtkinlikKaydi.baslat({ sb, program: program.id + (surum === 'sade' && program.dosyalar.sade ? ':sade' : '') });
       donemselKontrol();
     } catch (e) {
+      $('giris_sahne').hidden = false; arkaPlan(true);   // karttan açılışta ana sayfa gizliydi: hata iletisi görünsün
       $('yukleniyor').hidden = true;
       $('lisans_baslik').textContent = 'Program yüklenemedi';
       const veriHatasi = /^Verilerin hazırlanamadı/.test((e && e.message) || '');
@@ -986,6 +994,7 @@
     // Kartın TAMAMI tıklanır (Cenk: «aç tuşu istemiyorum, kutunun herhangi bir yerine tıklayınca açılsın»).
     // Kart bir <a> — orta tık / Ctrl+tık yeni sekmede açar, klavyeyle Enter çalışır.
     // Birden çok sürümü olan programda (AHU, yalnız yönetici) kart varsayılanı açar; öteki sürüm köşede küçük bağlantı.
+    ANA = { oturum, d, izinli };
     SIRA.oturum = oturum; SIRA.varsayilan = izinli.map(p => p.id);
     izinli = siraUygula(izinli, siraOku(oturum));
     $('sira_dugme').hidden = izinli.length < 2;
@@ -1001,16 +1010,34 @@
     FAV.liste = favOku(oturum);
     favCiz();
   }
+  // Karttan program açma: sayfa yenilenmez (oturum ve lisans zaten denetlendi); adres ?ac=… olur ki yenileyince /
+  // yer imiyle aynı program açılsın. Ctrl/orta tık/yeni sekme tarayıcının kendi bağlantı davranışında kalır.
+  function karttanAc(href){
+    const prm = new URLSearchParams(String(href).split('?')[1] || '');
+    const program = ANA && ANA.izinli.find(p => p.id === prm.get('ac'));
+    if (!program) { location.href = href; return; }
+    if (KART_ACILIYOR) return;
+    KART_ACILIYOR = true;
+    try { history.pushState({ ac: program.id }, '', href); } catch (e) {}
+    PERDE = null;   // ana sayfada kalkan perde program inerken yeniden iner
+    programiAc(ANA.oturum, ANA.d, ANA.izinli, program, prm);
+  }
+  // Geri tuşu: ana sayfa ile program arasında gidip gelirken durum adresle aynı kalsın
+  window.addEventListener('popstate', () => { if (ANA) location.reload(); });
   // Kartın köşesindeki öteki sürüm bağlantısı: kartın kendi tıklamasını durdurup kendi adresine gider
   $('ana_programlar').addEventListener('click', e => {
+    if (e.defaultPrevented || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if ($('ana_programlar').classList.contains('duzen')) return;
+    if (e.target.closest && e.target.closest('.pkart-yildiz')) return;
     const s = e.target.closest && e.target.closest('.pkart-surum');
-    if (!s) return;
+    const k = !s && e.target.closest && e.target.closest('a.pkart-tik[href]');
+    if (!s && !k) return;
     e.preventDefault(); e.stopPropagation();
-    location.href = s.dataset.href;
+    karttanAc(s ? s.dataset.href : k.getAttribute('href'));
   });
   $('ana_programlar').addEventListener('keydown', e => {
     const s = e.target.closest && e.target.closest('.pkart-surum');
-    if (s && e.key === 'Enter' && !$('ana_programlar').classList.contains('duzen')) { e.preventDefault(); e.stopPropagation(); location.href = s.dataset.href; }
+    if (s && e.key === 'Enter' && !$('ana_programlar').classList.contains('duzen')) { e.preventDefault(); e.stopPropagation(); karttanAc(s.dataset.href); }
   });
   $('ana_cikis').addEventListener('click', cikis);
 

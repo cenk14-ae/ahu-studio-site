@@ -201,3 +201,6 @@ body:has(#ana_sayfa:not([hidden])) .cerez-band { left: calc(60px + 2 * var(--pt-
 @media (max-width: 760px) {
   .ez-serit { margin: calc(-1 * var(--pt-b-4)) calc(-1 * var(--pt-b-4)) var(--pt-b-4); padding: var(--pt-b-3) var(--pt-b-4); }
 }
+
+/* Saydam camda açılır liste oku (02.12.2026): temanın saydam kip kuralı .pt-secim arka planını kısa yazımla ezip oku siliyor; 03.12: üzerine gelince (:hover) de aynı */
+:root[data-pt-cam="saydam"] .pt-secim, .pt-secim:hover { background-image: linear-gradient(45deg, transparent 50%, var(--pt-murekkep-2) 50%), linear-gradient(135deg, var(--pt-murekkep-2) 50%, transparent 50%); background-position: calc(100% - 19px) 18px, calc(100% - 14px) 18px; background-size: 5px 5px; background-repeat: no-repeat; }

@@ -83,10 +83,16 @@
       for (var i = 0; i < n; i++) { var k = kI.call(gercek, i); if (k != null && k.indexOf(NS) === 0) a.push(k.slice(NS.length)); }
       return a;
     };
+    // GÖRÜNÜM TERCİHİ (02.12.2026, Point Tema; Cenk: «giriş ekranı ve ahu studio harici heryere uygula»): koyu/açık tema ve
+    // saydam/buzlu cam tercihi kişisel veri değildir; site ve bütün programlar AYNI tercihi görsün diye bu iki anahtar ad
+    // alanına alınmaz ve bulut eşitlemesini tetiklemez. Başka hiçbir anahtar bu yoldan geçmez.
+    var GENEL = { 'pt-tema': 1, 'pt-cam': 1 };
+    var genel = function (k) { return sahipG.call(GENEL, String(k)); };
+    var sahipG = Object.prototype.hasOwnProperty;
     var api = {
-      getItem: function (k) { return gI.call(gercek, NS + String(k)); },
-      setItem: function (k, v) { sI.call(gercek, NS + String(k), String(v)); bildir('ls'); },
-      removeItem: function (k) { var ad = NS + String(k); if (gI.call(gercek, ad) !== null) { rI.call(gercek, ad); bildir('ls'); } },
+      getItem: function (k) { return gI.call(gercek, genel(k) ? String(k) : NS + String(k)); },
+      setItem: function (k, v) { if (genel(k)) { sI.call(gercek, String(k), String(v)); return; } sI.call(gercek, NS + String(k), String(v)); bildir('ls'); },
+      removeItem: function (k) { if (genel(k)) { rI.call(gercek, String(k)); return; } var ad = NS + String(k); if (gI.call(gercek, ad) !== null) { rI.call(gercek, ad); bildir('ls'); } },
       clear: function () { var a = anahtarlar(); for (var i = 0; i < a.length; i++) rI.call(gercek, NS + a[i]); if (a.length) bildir('ls'); },
       key: function (i) { var a = anahtarlar(); i = Number(i) | 0; return i >= 0 && i < a.length ? a[i] : null; }
     };

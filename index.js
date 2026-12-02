@@ -3,6 +3,7 @@
   const A = window.AHU_AYAR;
   const $ = id => document.getElementById(id);
   if (!window.supabase || !A || A.SUPABASE_URL.indexOf('PROJE-KIMLIGI') >= 0) {
+    document.documentElement.classList.remove('oturum-bekle');
     mesaj('Site henüz yapılandırılmadı (config.js) ya da bağlantı yok.', 'hata');
     $('form').querySelectorAll('input,button').forEach(e => e.disabled = true);
     return;
@@ -37,15 +38,14 @@
   // tamamen hazır olunca kalkar ('önce içerik, sonra animasyon, sonra yine içerik' olmasın).
   // Giriş ekranında perde YOK — Cenk: «asıl eklediğim arka planı görmek istiyorum».
   let PERDE = null, perdeKalkti = false;
-  function perdeAc(){
-    if (PERDE || !window.Efekt) return;
-    PERDE = Efekt.perde(); perdeKalkti = false;
-    // hiçbir durumda perdede asılı kalmasın — süre yalnız sekme görünürken işler
-    (function emniyet(g, s){ const n = Date.now(); if (!document.hidden) g += n - s; if (g > 15000) perdeKaldir(); else if (!perdeKalkti) setTimeout(function(){ emniyet(g, n); }, 500); })(0, Date.now());
-  }
-  function perdeKaldir(cb){ if (!PERDE || perdeKalkti) { if (cb) cb(); return; } perdeKalkti = true; PERDE.bitir(cb); }
+  // 03.12.2026 Cenk: «üçgen ışık animasyonumuzu kaldıralım» — program açılırken perde İNMEZ; tıklanan kart «açılıyor»
+  // durumunu gösterir, ana sayfa program hazır olana dek yerinde kalır. (Önceki hâl: Efekt.perde() ekranı kaplıyordu.)
+  function perdeAc(){ /* kaldırıldı (03.12.2026) */ }
+  // 03.12.2026: oturum-bekle (on-oturum.js) — kayıtlı oturumla açılışta giriş kartı görünmesin; ilk sonuç ekranı gelince kalkar
+  function oturumBekleBitir(){ document.documentElement.classList.remove('oturum-bekle'); }
+  function perdeKaldir(cb){ oturumBekleBitir(); if (!PERDE || perdeKalkti) { if (cb) cb(); return; } perdeKalkti = true; PERDE.bitir(cb); }
   let kip = 'giris', acik = false, sayac = null, kontrolde = false, ZAYIF_SIFRE = false;
-  let ANA = null, KART_ACILIYOR = false;   // ana sayfa bağlamı (karttan sayfa yenilemeden açma)
+  let ANA = null, KART_ACILIYOR = false, PROGRAM_URL = null, ACICI_PENCERE = null, ACILIS_NO = 0;   // ANA: ana sayfa bağlamı (karttan yenilemesiz açma); ACILIS_NO: geri dönülünce süren açılış iptal
 
   function mesaj(m, tur){ const e = $('mesaj'); e.textContent = m || ''; e.className = 'mesaj' + (m ? ' goster ' + (tur||'bilgi') : ''); }
   function goster(bolum){
@@ -54,6 +54,11 @@
     if (bolum !== 'bolum_form') dogrulamaKutusu(false);
     // Program açılırken perde vardı ve hata/uyarı çıktıysa perde kalksın (giriş ekranında perde yok)
     if (bolum !== 'bolum_lisans') perdeKaldir();
+  }
+  // Kartın «açılıyor» durumu (program inerken ana sayfa yerinde kalır)
+  function kartMesgul(id){
+    document.querySelectorAll('#ana_programlar .pkart[aria-busy]').forEach(k => k.removeAttribute('aria-busy'));
+    if (id) { const k = document.querySelector('#ana_programlar .pkart[data-id="' + CSS.escape(id) + '"]'); if (k) k.setAttribute('aria-busy', 'true'); }
   }
   // POINT TEMA (02.12.2026 (2)): tema betikleri defer'li (giriş ekranı beklemesin). Oturum hızlı gelirse ana sayfa betikler
   // çalışmadan açılabilir → SiteTema yoksa sayfa ayrıştırması bitince (defer'liler DOMContentLoaded'dan önce çalışır) kurulur.
@@ -534,7 +539,8 @@
   // 30.11.2026 Cenk: «sitemizde kartlardan hangisini seçersem seçiyim önce ana giriş ekranına yönlendirip ordan kartı
   // açıyor» — kart düz bağlantıydı, tıklama sayfayı baştan yüklüyordu (giriş ekranı + oturum/lisans denetimi yeniden).
   async function programiAc(oturum, d, izinli, program, prm){
-    $('ana_sayfa').hidden = true;
+    const no = ++ACILIS_NO;
+    kartMesgul(program.id);
     $('menu_ana').hidden = !(d.yonetici || izinli.length > 1);
     ANTET_AD = d.ad || '';
     DEMO = !!d.demo && !d.yonetici;
@@ -547,7 +553,6 @@
     $('lisans_baslik').textContent = 'Hoş geldin';
     $('lisans_metin').textContent = d.bitis ? (DEMO ? 'Demo deneme · son gün: ' : 'Lisans bitişi: ') + trTarih(d.bitis) : 'Süresiz lisans';
     $('yukleniyor').hidden = false;
-    perdeAc();   // program iniyor: perde şimdi iner, program hazır olunca kalkar
     // KULLANICI VERİSİ (kullanici-verisi.js): program açılmadan ÖNCE kullanıcının ad alanı hazırlanır
     // (gerekirse buluttan geri kurulur); program HTML'ine ad alanı katmanı gömülür. AHU Studio kapsam dışı.
     const veriVar = !!window.KullaniciVerisi && KullaniciVerisi.KAPSAM_DISI.indexOf(program.id) < 0;
@@ -564,20 +569,26 @@
         ? await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).text()
         : await blob.text();
       if (veriSozu) {
-        try { await veriSozu; } catch (e) { throw trHata('Verilerin hazırlanamadı: ' + hataMetni(e)); }
-        metin = KullaniciVerisi.gom(metin);
+        let rapor;
+        try { rapor = await veriSozu; } catch (e) { throw trHata('Verilerin hazırlanamadı: ' + hataMetni(e)); }
+        metin = KullaniciVerisi.gom(metin, rapor && rapor.ns);
       }
       const acici = await aciciSozu;
+      if (no !== ACILIS_NO) return;   // bu arada ana sayfaya dönüldü
       const f = $('uygulama');
       // SANTRAL KÜTÜPHANESİ (kutuphane.js): AHU Studio'nun f0'ı açılırken el sıkışır; kurulum programdan ÖNCE
       if (program.id === 'ahu' && window.Kutuphane) Kutuphane.kur({ sb, uid: oturum.user.id, yonetici: !!d.yonetici, adminKod: !!(d.yonetici || d.admin_kod), cerceve: f });
-      f.onload = function(){ programYuklendi(); programHazir(function(){ perdeKaldir(); }); };
+      // 03.12.2026: program hazır olana dek çerçeve GÖRÜNMEZ (yarım çizim / AHU açılış perdesi görünmesin), ana sayfa yerinde kalır
+      let gosterildi = false;
+      const goster_ = function(){ if (gosterildi || no !== ACILIS_NO) return; gosterildi = true; f.style.visibility = ''; $('ana_sayfa').hidden = true; kartMesgul(null); $('menu').hidden = false; perdeKaldir(); };
+      f.onload = function(){ programYuklendi(); programHazir(goster_); };
+      setTimeout(function(){ if (f.onload && !f.hidden) goster_(); }, 20000);   // emniyet: hiçbir durumda gizli kalmasın
       // G-0016 (CSP): blob adresini ve gezinmeyi program-acici.html yapar → program bu sayfanın sıkı CSP'sini devralmaz
       // (blob belge CSP'yi gezinmeyi başlatandan alır). Önceki hâli: f.src = URL.createObjectURL(new Blob([metin], …)).
-      acici.programAc(f, metin);
-      f.hidden = false;
+      if (PROGRAM_URL) { try { acici.URL.revokeObjectURL(PROGRAM_URL); } catch (e) {} }
+      ACICI_PENCERE = acici; PROGRAM_URL = acici.programAc(f, metin);
+      f.style.visibility = 'hidden'; f.hidden = false;
       $('giris_sahne').hidden = true; arkaPlan(false);
-      $('menu').hidden = false;
       document.title = program.ad;
       sekmeSimgesi(program);
       f.title = program.ad;
@@ -585,7 +596,9 @@
       if (window.EtkinlikKaydi) EtkinlikKaydi.baslat({ sb, program: program.id + (surum === 'sade' && program.dosyalar.sade ? ':sade' : '') });
       donemselKontrol();
     } catch (e) {
-      $('giris_sahne').hidden = false; arkaPlan(true);   // karttan açılışta ana sayfa gizliydi: hata iletisi görünsün
+      if (no !== ACILIS_NO) return;   // iptal edilmiş açılış: hata ekranı gösterilmez
+      $('ana_sayfa').hidden = true; kartMesgul(null); KART_ACILIYOR = false;
+      $('giris_sahne').hidden = false; arkaPlan(true);   // karttan açılışta ana sayfa gizlenir: hata iletisi görünsün
       $('yukleniyor').hidden = true;
       $('lisans_baslik').textContent = 'Program yüklenemedi';
       const veriHatasi = /^Verilerin hazırlanamadı/.test((e && e.message) || '');
@@ -942,7 +955,7 @@
         const kok = location.origin + location.pathname.replace(/[^/]*$/, '');
         if (h === '/' || h === './' || h === 'index.html' || a.id === 'hm-ev') {
           e.preventDefault(); e.stopPropagation();
-          location.href = kok;
+          anaSayfayaDon(true);
           return;
         }
         // Programlar arası bağlantı (ör. Lazer ERP ↔ Atölye Hesap Araçları): dosya adı → ?ac=<id>.
@@ -958,9 +971,9 @@
     } catch (e) {}
   }
 
-  // Program HAZIR mı: AHU Studio'da 3B Tasarım (f0) kendi açılış perdesini oynatır; site perdesi
-  // zaten oynadığı için onu görünmeden KISA KESERİZ (f0'ın kendi 'tuşa basınca kapan' yolu) ve
-  // f0 perdesi kalkınca site perdesini kaldırırız. Başka programda kabuk yüklenince hazırdır.
+  // Program HAZIR mı: AHU Studio'da 3B Tasarım (f0) kendi açılış perdesini (üçgen) oynatır; 03.12.2026'dan beri perde
+  // GİZLENİR ve görünmeden KISA KESİLİR (f0'ın kendi 'tuşa basınca kapan' yolu); çerçeve ancak hazır olunca görünür.
+  // Başka programda kabuk yüklenince hazırdır.
   function programHazir(cb){
     // Süre YALNIZ sekme görünürken sayılır: arka plan sekmesinde tarayıcı animasyon karelerini
     // dondurur, f0 perdesi ancak sekme öne gelince oynar — o zamana dek site perdesi kalkmamalı.
@@ -975,7 +988,10 @@
           if (d0 && d0.readyState === 'complete' && d0.body && d0.body.children.length) {
             const sp = d0.getElementById('tema-splash');
             if (!sp) hazir = true;
-            else if (sp.classList.contains('oyna')) w0.dispatchEvent(new Event('keydown'));
+            else {
+              sp.style.setProperty('display', 'none', 'important');   // 03.12.2026: üçgen ışık perdesi gösterilmez
+              if (sp.classList.contains('oyna')) w0.dispatchEvent(new Event('keydown'));
+            }
           }
         }
       } catch (e) { hazir = true; }
@@ -1027,11 +1043,50 @@
     if (KART_ACILIYOR) return;
     KART_ACILIYOR = true;
     try { history.pushState({ ac: program.id }, '', href); } catch (e) {}
-    PERDE = null;   // ana sayfada kalkan perde program inerken yeniden iner
     programiAc(ANA.oturum, ANA.d, ANA.izinli, program, prm);
   }
   // Geri tuşu: ana sayfa ile program arasında gidip gelirken durum adresle aynı kalsın
-  window.addEventListener('popstate', () => { if (ANA) location.reload(); });
+  // 03.12.2026 Cenk: «bi karttan ana ekrana dönerken giriş ekranına uğruyor kısa süre» — dönüş sayfayı baştan yüklüyordu
+  // (giriş kartı + oturum/lisans denetimi). Artık program kapatılır, ana sayfa yerinde açılır (oturum ve lisans zaten denetlendi).
+  function anaSayfayaDon(adresYaz){
+    if (!ANA || kapandi) { location.href = location.pathname; return; }
+    acik = false; clearInterval(sayac); KART_ACILIYOR = false; ACILIS_NO++;
+    const f = $('uygulama'); f.onload = null; f.hidden = true; f.style.visibility = '';
+    // geçmişe kayıt eklemeden boşalt (src ataması çerçeve geçmişine «push» yapabilir); blob adresi serbest
+    try { f.contentWindow.location.replace('about:blank'); } catch (e) { f.src = 'about:blank'; }
+    if (PROGRAM_URL) { try { ACICI_PENCERE && ACICI_PENCERE.URL.revokeObjectURL(PROGRAM_URL); } catch (e) {} PROGRAM_URL = null; }
+    // program kendi kapanışında (pagehide/unload) yerel veriye yazabilir: bulut eşitlemesi hemen ve kapanıştan sonra
+    try { if (window.KullaniciVerisi && KullaniciVerisi.bosalt) KullaniciVerisi.bosalt(); } catch (e) {}   // son yazım + ad alanından ayrıl
+    try { if (window.Kutuphane) Kutuphane.kapat(); } catch (e) {}
+    $('menu').hidden = true; menuKapat(); $('serit').hidden = true; $('yukleniyor').hidden = true;
+    const l = document.querySelector('link[rel="icon"]'); if (l) l.href = 'favicon.svg';
+    if (adresYaz) { try { history.pushState({}, '', location.pathname); } catch (e) {} }
+    if (window.EtkinlikKaydi) EtkinlikKaydi.baslat({ sb, program: null });
+    anaSayfa(ANA.oturum, ANA.d, ANA.izinli);
+    window.scrollTo(0, 0);
+  }
+  // Telefonda program menüsü tek düğme (03.12.2026): dokununca açılır, dışarı/programa dokununca kapanır
+  function menuKapat(){ $('menu').classList.remove('acik'); $('menu_ac').setAttribute('aria-expanded', 'false'); }
+  $('menu_ac').addEventListener('click', () => { const a = $('menu').classList.toggle('acik'); $('menu_ac').setAttribute('aria-expanded', String(a)); });
+  document.addEventListener('click', e => {
+    if (!$('menu').classList.contains('acik')) return;
+    if (!$('menu').contains(e.target) || (e.target.closest && e.target.closest('#menu > :not(.menu-ac)'))) menuKapat();   // dışarı ya da bir öğeye dokunuldu
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('menu').classList.contains('acik')) { menuKapat(); $('menu_ac').focus(); } });
+  window.addEventListener('blur', () => setTimeout(() => { if (document.activeElement === $('uygulama')) menuKapat(); }, 0));
+  $('menu_ana').addEventListener('click', e => {
+    if (e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); anaSayfayaDon(true);
+  });
+  // Geri/ileri tuşu: ana sayfa ile program arasında sayfa yenilenmeden
+  window.addEventListener('popstate', () => {
+    if (!ANA) return;
+    const prm = new URLSearchParams(location.search), ac = prm.get('ac');
+    if (!ac) { if (acik || !$('uygulama').hidden || KART_ACILIYOR) anaSayfayaDon(false); return; }
+    const program = ANA.izinli.find(p => p.id === ac);
+    if (!program || acik || KART_ACILIYOR) { location.reload(); return; }
+    KART_ACILIYOR = true; programiAc(ANA.oturum, ANA.d, ANA.izinli, program, prm);
+  });
   // Kartın köşesindeki öteki sürüm bağlantısı: kartın kendi tıklamasını durdurup kendi adresine gider
   $('ana_programlar').addEventListener('click', e => {
     if (e.defaultPrevented || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
@@ -1309,5 +1364,6 @@
     }
     if (donusHatasi || PKCE_KODU || ESKI_BAGLANTI) donusAdresiniTemizle();
     if (data.session && !acik && $('bolum_yeni').hidden && !kurtarmaDonusu) lisansaBak(data.session);
+    else oturumBekleBitir();
   })();
 })();

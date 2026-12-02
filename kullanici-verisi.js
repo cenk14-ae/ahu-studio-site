@@ -226,78 +226,115 @@
   }
 
   // ================= bulut + oturum =================
-  var D = null;   // { sb, uid, pid, ns, yol, meta anahtarı, ... }
+  var D = null;   // ŞU ANKİ program bağlamı { sb, uid, pid, ns, yol, metaK, ... }
+  // 03.12.2026 (kontrolcü KRİTİK, 2 tur): ana sayfaya yenilemesiz dönüşle birden çok program art arda hazırlanır/kapanır.
+  // Her işlem (yükleme, hazırlama) BAŞLADIĞI programın bağlamıyla (d) biter — genel D sonradan değişse de başka programın ad
+  // alanına / meta kaydına / bulut dosyasına asla yazmaz. hazirla() çağrıları sıraya girer; bosalt() süren hazırlığı da bekler.
   var gosterge = null;
-  function metaOku() { try { return JSON.parse(localStorage.getItem(D.metaK) || '{}') || {}; } catch (e) { return {}; } }
-  function metaYaz(m) { try { localStorage.setItem(D.metaK, JSON.stringify(m)); } catch (e) { /* dolu */ } }
+  function metaOku(d) { d = d || D; try { return JSON.parse(localStorage.getItem(d.metaK) || '{}') || {}; } catch (e) { return {}; } }
+  function metaYaz(m, d) { d = d || D; try { localStorage.setItem(d.metaK, JSON.stringify(m)); } catch (e) { /* dolu */ } }
   function saat(t) { return new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); }
-  function durum(tur, metin) {
-    if (!gosterge) return;
+  function durum(tur, metin, d) {
+    if (!gosterge || (d && d !== D)) return;   // kapanmış programın iletisi şu ankinin göstergesine yazılmaz
     gosterge.hidden = false;
     gosterge.dataset.durum = tur;
     gosterge.textContent = 'Bulut: ' + metin;
   }
-  async function bulutBilgi() {
-    var r = await D.sb.storage.from(KOVA).list(D.uid, { search: D.pid + '.json.gz', limit: 10 });
+  async function bulutBilgi(d) {
+    d = d || D;
+    var r = await d.sb.storage.from(KOVA).list(d.uid, { search: d.pid + '.json.gz', limit: 10 });
     if (r.error) throw r.error;
-    var o = (r.data || []).filter(function (x) { return x.name === D.pid + '.json.gz'; })[0];
+    var o = (r.data || []).filter(function (x) { return x.name === d.pid + '.json.gz'; })[0];
     return o ? { zaman: o.updated_at || o.created_at || '', boyut: o.metadata && o.metadata.size } : null;
   }
-  async function bulutIndir() {
-    var r = await D.sb.storage.from(KOVA).download(D.yol);
+  async function bulutIndir(d) {
+    d = d || D;
+    var r = await d.sb.storage.from(KOVA).download(d.yol);
     if (r.error) throw r.error;
     return await gzipAc(r.data);
   }
 
   var bekleyen = null, yukleniyor = false, yeniden = false, tekrarSayac = null;
-  function degisti() {
+  function degisti(tur, ns) {
+    // 03.12.2026: bildirim başka (kapanmış) programdan geldiyse yalnız O programın meta kaydına «kirli» yazılır;
+    // zamanlayıcı kurulmaz — program bir dahaki açılışta yükler (bulut eşit sanılıp başka cihazdaki sürüm ezilmesin)
+    if (ns && (!D || ns !== D.ns)) {
+      try { var k = 'vk_meta:' + String(ns).slice(0, -1), mm = JSON.parse(localStorage.getItem(k) || '{}') || {}; if (!mm.kirli) { mm.kirli = Date.now(); localStorage.setItem(k, JSON.stringify(mm)); } } catch (e) {}
+      return;
+    }
     if (!D) return;
-    var m = metaOku(), n = Date.now();
-    if (!m.kirli || n - (D.sonKirliYazim || 0) > 1000) { m.kirli = n; metaYaz(m); D.sonKirliYazim = n; }
-    else D.kirliBekleyen = n;
-    if (!yukleniyor) durum('bekliyor', 'kaydedilecek…');
-    clearTimeout(bekleyen); bekleyen = setTimeout(yukle, BEKLE_MS);
+    var d = D, m = metaOku(d), n = Date.now();
+    if (!m.kirli || n - (d.sonKirliYazim || 0) > 1000) { m.kirli = n; metaYaz(m, d); d.sonKirliYazim = n; }
+    else d.kirliBekleyen = n;
+    if (!yukleniyor) durum('bekliyor', 'kaydedilecek…', d);
+    clearTimeout(bekleyen); bekleyen = setTimeout(function () { yukle(d); }, BEKLE_MS);
   }
-  async function yukle() {
+  async function yukle(dHedef) {
     clearTimeout(bekleyen); bekleyen = null;
-    if (!D) return;
-    if (yukleniyor) { yeniden = true; return; }
+    var d = dHedef || D;
+    if (!d) return;
+    if (yukleniyor) { yeniden = d; return; }
     yukleniyor = true;
     var bas = Date.now();
     try {
-      if (D.kirliBekleyen) { var m0 = metaOku(); m0.kirli = D.kirliBekleyen; metaYaz(m0); D.kirliBekleyen = 0; }
-      var g = await goruntuAl(D.ns, D.pid);
-      if (g.atlanan.length && !D.atlananBildirildi) { D.atlananBildirildi = true; console.info('[Bulut] serileştirilemeyen kayıtlar atlandı:', g.atlanan); }
+      if (d.kirliBekleyen) { var m0 = metaOku(d); m0.kirli = d.kirliBekleyen; metaYaz(m0, d); d.kirliBekleyen = 0; }
+      var g = await goruntuAl(d.ns, d.pid);
+      if (g.atlanan.length && !d.atlananBildirildi) { d.atlananBildirildi = true; console.info('[Bulut] serileştirilemeyen kayıtlar atlandı:', g.atlanan); }
       var json = JSON.stringify(g), oz = ozet(json);
-      var m = metaOku();
-      if (oz === m.ozet && m.esit) { if (!m.kirli || m.kirli <= bas) { m.kirli = 0; metaYaz(m); } durum('tamam', 'kaydedildi ' + saat(m.son || Date.now())); return; }
-      durum('yukleniyor', 'kaydediliyor…');
+      var m = metaOku(d);
+      if (oz === m.ozet && m.esit) { if (!m.kirli || m.kirli <= bas) { m.kirli = 0; metaYaz(m, d); } durum('tamam', 'kaydedildi ' + saat(m.son || Date.now()), d); return; }
+      durum('yukleniyor', 'kaydediliyor…', d);
       var gz = await gzip(json);
-      if (gz.size > AZAMI_BAYT) { durum('hata', 'veri çok büyük (' + Math.round(gz.size / 1048576) + ' MB), buluta yazılmadı'); return; }
-      var r = await D.sb.storage.from(KOVA).upload(D.yol, gz, { upsert: true, cacheControl: '0', contentType: 'application/gzip' });
+      if (gz.size > AZAMI_BAYT) { durum('hata', 'veri çok büyük (' + Math.round(gz.size / 1048576) + ' MB), buluta yazılmadı', d); return; }
+      var r = await d.sb.storage.from(KOVA).upload(d.yol, gz, { upsert: true, cacheControl: '0', contentType: 'application/gzip' });
       if (r.error) throw r.error;
-      var bilgi = null; try { bilgi = await bulutBilgi(); } catch (e) { /* zaman yok: sonraki açılış yeniden karşılaştırır */ }
-      m = metaOku();
+      var bilgi = null; try { bilgi = await bulutBilgi(d); } catch (e) { /* zaman yok: sonraki açılış yeniden karşılaştırır */ }
+      m = metaOku(d);
       m.esit = bilgi ? bilgi.zaman : ''; m.son = Date.now(); m.ozet = oz;
       if (!m.kirli || m.kirli <= bas) m.kirli = 0;
-      metaYaz(m);
+      metaYaz(m, d);
       clearTimeout(tekrarSayac);
-      durum('tamam', 'kaydedildi ' + saat(m.son));
+      durum('tamam', 'kaydedildi ' + saat(m.son), d);
     } catch (e) {
       console.warn('[Bulut] yazılamadı:', e && e.message || e);
-      durum(navigator.onLine === false ? 'cevrimdisi' : 'hata', navigator.onLine === false ? 'çevrimdışı — veri bu cihazda, bağlantı gelince yazılır' : 'yazılamadı — yeniden denenecek');
-      clearTimeout(tekrarSayac); tekrarSayac = setTimeout(function () { if (metaOku().kirli) yukle(); }, TEKRAR_MS);
+      durum(navigator.onLine === false ? 'cevrimdisi' : 'hata', navigator.onLine === false ? 'çevrimdışı — veri bu cihazda, bağlantı gelince yazılır' : 'yazılamadı — yeniden denenecek', d);
+      clearTimeout(tekrarSayac); tekrarSayac = setTimeout(function () { if (D === d && metaOku(d).kirli) yukle(d); }, TEKRAR_MS);
     } finally {
       yukleniyor = false;
-      if (yeniden) { yeniden = false; yukle(); }
+      if (yeniden) { var y = yeniden; yeniden = false; yukle(y === true ? null : y); }
     }
   }
-  function simdiYaz() { if (D && (bekleyen || metaOku().kirli || D.kirliBekleyen)) yukle(); }
+  function simdiYaz() { if (D && (bekleyen || metaOku().kirli || D.kirliBekleyen)) yukle(D); }
+  // Ana sayfaya yenilemesiz dönüş: süren hazırlık + bekleyen/süren yükleme BU programın bağlamıyla biter, sonra bağ koparılır
+  // (D = null). Yazılamazsa «kirli» işareti yerelde kalır, program bir dahaki açılışta yeniden yükler (veri kaybı yok).
+  var bosaltSozu = null, hazirlaZinciri = Promise.resolve();
+  function uyu(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function yuklemeBitsin() { for (var i = 0; i < 600 && (yukleniyor || yeniden); i++) await uyu(100); }
+  function bosalt() {
+    if (!D) return bosaltSozu || Promise.resolve();
+    var d = D;
+    bosaltSozu = (async function () {
+      try { await hazirlaZinciri; } catch (e) {}   // süren hazırlık (geriKur) bitmeden yükleme başlamasın
+      await uyu(400);                                // kapanan programın pagehide/unload yazımları
+      await yuklemeBitsin();
+      if (D === d) { await yukle(d); await yuklemeBitsin(); }   // koşulsuz: bildirimi gelmemiş son yazım da yakalansın (özet eşitse yüklemez)
+      if (D === d) { clearTimeout(bekleyen); bekleyen = null; clearTimeout(tekrarSayac); D = null; }
+    })();
+    return bosaltSozu;
+  }
 
-  // Program AÇILMADAN önce çağrılır: ad alanını hazırlar (gerekirse buluttan geri kurar / geçiş yapar)
-  async function hazirla(o) {
-    D = { sb: o.sb, uid: o.uid, pid: o.programId, ns: o.uid + ':' + o.programId + ':', yol: o.uid + '/' + o.programId + '.json.gz',
+  // Program AÇILMADAN önce çağrılır: ad alanını hazırlar (gerekirse buluttan geri kurar / geçiş yapar). Çağrılar sıraya girer.
+  function hazirla(o) {
+    var is = hazirlaZinciri.then(function () { return hazirlaIc(o); }, function () { return hazirlaIc(o); });
+    hazirlaZinciri = is.catch(function () {});
+    return is;
+  }
+  async function hazirlaIc(o) {
+    if (bosaltSozu) { var bs = bosaltSozu; try { await bs; } catch (e) {} if (bosaltSozu === bs) bosaltSozu = null; }
+    await yuklemeBitsin();   // önceki programın yüklemesi bitmeden ad alanı değişmez
+    var d = { sb: o.sb, uid: o.uid, pid: o.programId, ns: o.uid + ':' + o.programId + ':', yol: o.uid + '/' + o.programId + '.json.gz',
           metaK: 'vk_meta:' + o.uid + ':' + o.programId };
+    D = d;
     gosterge = o.gosterge || null;
     window.__kullaniciVerisiDegisti = degisti;
     if (!KATMAN) {
@@ -305,40 +342,43 @@
       if (!yanit.ok) throw new Error('veri-katmani.js alınamadı (' + yanit.status + ')');
       KATMAN = await yanit.text();
     }
-    var t0 = performance.now(), rapor = { islem: 'yok' };
-    var m = metaOku(), yerel = await yerelVarMi(D.ns), bulut;
+    var t0 = performance.now(), rapor = { islem: 'yok', ns: d.ns };
+    var sonraYukle = function () { setTimeout(function () { if (D === d) yukle(d); }, 1500); };
+    var m = metaOku(d), yerel = await yerelVarMi(d.ns), bulut;
     // Bulut okunamazsa program AÇILMAZ: boş açılıp ilk değişiklikte buluttaki veriyi ezmesin
-    try { bulut = await bulutBilgi(); }
-    catch (e) { durum('hata', 'okunamadı'); throw new Error('Bulut verin okunamadı (' + (e && e.message || e) + ').'); }
+    try { bulut = await bulutBilgi(d); }
+    catch (e) { durum('hata', 'okunamadı', d); throw new Error('Bulut verin okunamadı (' + (e && e.message || e) + ').'); }
     if (!bulut) {
       if (!yerel && o.yonetici) {
-        var n = 0; try { n = await eskiyiTasi(D.pid, D.ns); } catch (e) { console.warn('[Bulut] eski veri taşınamadı:', e); }
+        var n = 0; try { n = await eskiyiTasi(d.pid, d.ns); } catch (e) { console.warn('[Bulut] eski veri taşınamadı:', e); }
         if (n) { rapor.islem = 'gecis'; rapor.tasinan = n; yerel = true; }
       }
-      if (yerel) { m.kirli = m.kirli || Date.now(); metaYaz(m); rapor.islem = rapor.islem === 'yok' ? 'ilk-yukleme' : rapor.islem; setTimeout(yukle, 1500); durum('bekliyor', 'kaydedilecek…'); }
-      else durum('tamam', 'kayıt yok');
+      if (yerel) { m.kirli = m.kirli || Date.now(); metaYaz(m, d); rapor.islem = rapor.islem === 'yok' ? 'ilk-yukleme' : rapor.islem; sonraYukle(); durum('bekliyor', 'kaydedilecek…', d); }
+      else durum('tamam', 'kayıt yok', d);
     } else if (bulut.zaman !== m.esit || !yerel) {
       // Bulut başka cihazda değişmiş (ya da bu cihazda veri yok)
-      if (yerel && m.kirli && m.kirli > Date.parse(bulut.zaman)) { rapor.islem = 'yerel-daha-yeni'; setTimeout(yukle, 1500); durum('bekliyor', 'kaydedilecek…'); }
+      if (yerel && m.kirli && m.kirli > Date.parse(bulut.zaman)) { rapor.islem = 'yerel-daha-yeni'; sonraYukle(); durum('bekliyor', 'kaydedilecek…', d); }
       else {
-        var metin = await bulutIndir();
+        var metin = await bulutIndir(d);
         var g = JSON.parse(metin);
         if (!g || g.bicim !== 'altinay-kullanici-verisi') throw new Error('Buluttaki kayıt tanınmadı.');
-        await geriKur(D.ns, g);
-        m.esit = bulut.zaman; m.kirli = 0; m.ozet = ozet(metin); m.son = Date.parse(bulut.zaman) || Date.now(); metaYaz(m);
+        await geriKur(d.ns, g);
+        m.esit = bulut.zaman; m.kirli = 0; m.ozet = ozet(metin); m.son = Date.parse(bulut.zaman) || Date.now(); metaYaz(m, d);
         rapor.islem = 'buluttan';
-        durum('tamam', 'buluttan alındı ' + saat(m.son));
+        durum('tamam', 'buluttan alındı ' + saat(m.son), d);
       }
-    } else if (m.kirli) { rapor.islem = 'bekleyen-yukleme'; setTimeout(yukle, 1500); durum('bekliyor', 'kaydedilecek…'); }
-    else durum('tamam', 'güncel' + (m.son ? ' · ' + saat(m.son) : ''));
+    } else if (m.kirli) { rapor.islem = 'bekleyen-yukleme'; sonraYukle(); durum('bekliyor', 'kaydedilecek…', d); }
+    else durum('tamam', 'güncel' + (m.son ? ' · ' + saat(m.son) : ''), d);
     rapor.ms = Math.round(performance.now() - t0);
     return rapor;
   }
 
   // Program HTML'ine katmanı gömer (<head>'in en başı; yoksa doctype'tan sonra)
-  function gom(html) {
-    if (!D || !KATMAN) return html;
-    var etiket = '<scr' + 'ipt>window.__VK_AYAR=' + JSON.stringify({ ns: D.ns }) + ';\n' + KATMAN + '</scr' + 'ipt>';
+  function gom(html, ns) {
+    // 03.12.2026: ad alanı hazirla() raporundan gelir (rapor.ns); bağlam yoksa program ad alansız açılmaz
+    ns = ns || (D && D.ns);
+    if (!KATMAN || !ns) throw new Error('Kullanıcı verisi ad alanı hazır değil.');
+    var etiket = '<scr' + 'ipt>window.__VK_AYAR=' + JSON.stringify({ ns: ns }) + ';\n' + KATMAN + '</scr' + 'ipt>';
     var m = /<head(\s[^>]*)?>/i.exec(html);
     if (m) return html.slice(0, m.index + m[0].length) + etiket + html.slice(m.index + m[0].length);
     m = /^\s*<!doctype[^>]*>/i.exec(html);
@@ -348,12 +388,12 @@
 
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') simdiYaz(); });
   window.addEventListener('pagehide', simdiYaz);
-  window.addEventListener('online', function () { if (D && metaOku().kirli) yukle(); });
+  window.addEventListener('online', function () { if (D && metaOku(D).kirli) yukle(D); });
 
   window.KullaniciVerisi = {
     // ahulight (06.11.2026): veri saklamaz; sunucu isteği Supabase belirtecini localStorage'dan okur (ad alanı gizlerdi)
     KAPSAM_DISI: ['ahu', 'ahulight'],
-    hazirla: hazirla, gom: gom, simdiYaz: simdiYaz,
+    hazirla: hazirla, gom: gom, simdiYaz: simdiYaz, bosalt: bosalt,
     // testler ve yönetim için
     _goruntuAl: goruntuAl, _durum: function () { return D ? { ns: D.ns, meta: metaOku(), yukleniyor: yukleniyor, bekliyor: !!bekleyen } : null; }
   };

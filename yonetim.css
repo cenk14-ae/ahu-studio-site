@@ -125,6 +125,8 @@ button.eposta:hover { color: var(--pt-vurgu); }
 }
 @media (max-width: 760px) {
   .pt-ust-eylem { width: 100%; }
+  /* 03.12.2026: telefonda sağ üstteki yuvarlak menü düğmesi başlık kartının üstüne biniyordu (ana sayfadaki gibi yer bırak) */
+  .pt-govde > .pt-ust:first-child, header.pt-ust { margin-right: 56px; }
   #panel_lisans td.k-is { margin-left: 0; }
 }
 @media print {

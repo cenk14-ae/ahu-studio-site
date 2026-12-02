@@ -1014,3 +1014,30 @@
   .pt-tablo tr { break-inside: avoid; }
   .pt *, .pt *::before, .pt *::after { animation: none !important; transition: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ==== 1.4.1 OKUNURLUK YAMASI (03.12.2026) ===============================================================
+   Cenk: «yazıların biraz kalitesi çözünürlüğü düşük bide bazı temalarda yazıların okunurluğu düşük karanlık kalıyor».
+   · Saydam camda 8 yönlü 1 px sert hale harfleri tırtıklı/kalın gösteriyordu → yumuşak, ince hale (harf kenarı temiz).
+   · Saydam cam biraz daha dolu (yazı arkası daha sakin), koyu saydamda arka plan biraz daha karartılır.
+   · İkincil/üçüncül yazı renkleri koyu temada açıldı, açık temada koyulaştırıldı (WCAG 1.4.3 hedefi 4,5:1 üstü).
+   · İnce (300) büyük rakamlar Windows'ta silik → 400.
+   Değerler yalnız bu bölümde; özgün kurallar yukarıda değişmeden durur (sonra gelen aynı özgüllükteki kural geçerlidir). */
+:root { --pt-murekkep-2: #c7d2dc; --pt-murekkep-3: #aab9c6;
+  --pt-hale: 0 0 1px rgba(4, 10, 19, .9), 0 0 3px rgba(4, 10, 19, .7), 0 1px 7px rgba(4, 10, 19, .45); }
+:root[data-pt-tema="acik"] { --pt-murekkep-2: #314457; --pt-murekkep-3: #44576a;
+  --pt-hale: 0 0 1px rgba(255, 255, 255, .95), 0 0 3px rgba(255, 255, 255, .8), 0 1px 7px rgba(255, 255, 255, .5); }
+:root[data-pt-cam="saydam"] { --pt-cam: rgba(10, 17, 26, .34); --pt-sivi: rgba(10, 17, 26, .26);
+  --pt-hale: 0 0 1px rgba(4, 10, 19, .9), 0 0 3px rgba(4, 10, 19, .7), 0 1px 7px rgba(4, 10, 19, .45); }
+:root[data-pt-tema="acik"][data-pt-cam="saydam"] { --pt-cam: rgba(255, 255, 255, .40); --pt-sivi: rgba(255, 255, 255, .32);
+  --pt-hale: 0 0 1px rgba(255, 255, 255, .95), 0 0 3px rgba(255, 255, 255, .8), 0 1px 7px rgba(255, 255, 255, .5); }
+:root[data-pt-cam="saydam"] :is(.pt-cam, .pt-kart, .pt-ust, .pt-ray-ic, .pt-cip, .pt-hap-cam) { -webkit-backdrop-filter: blur(12px) brightness(.5) saturate(1.5); backdrop-filter: blur(12px) brightness(.5) saturate(1.5); }
+:root[data-pt-tema="acik"][data-pt-cam="saydam"] :is(.pt-cam, .pt-kart, .pt-ust, .pt-ray-ic, .pt-cip, .pt-hap-cam) { -webkit-backdrop-filter: blur(12px) brightness(1.08) saturate(1.2); backdrop-filter: blur(12px) brightness(1.08) saturate(1.2); }
+:root[data-pt-zemin="hazir"] .pt-tepe, :root[data-pt-zemin="hazir"] .pt-ray-ac[data-pt-gl], .pt-mercek-acik[data-pt-gl] {
+  --pt-murekkep-2: #314457; --pt-murekkep-3: #314457;
+  --pt-hale: 0 0 1px rgba(255, 255, 255, .95), 0 0 3px rgba(255, 255, 255, .8), 0 1px 7px rgba(255, 255, 255, .5); }
+.pt-mercek-koyu[data-pt-gl] { --pt-murekkep-2: #c7d2dc; --pt-murekkep-3: #c7d2dc;
+  --pt-hale: 0 0 1px rgba(4, 10, 19, .9), 0 0 3px rgba(4, 10, 19, .7), 0 1px 7px rgba(4, 10, 19, .45); }
+:root[data-pt-cam="saydam"], :root[data-pt-tema="acik"][data-pt-cam="saydam"] { --pt-murekkep-3: var(--pt-murekkep-2); } /* saydam kipte üçüncül = ikincil (özgün tasarım kuralı; açık tema kuralı bunu eziyordu — kontrolcü 03.12) */
+.pt-deger, .pt-degerkart-sayi { font-weight: 400; }
+.pt { text-rendering: optimizeLegibility; }
+@media print { :root, :root[data-pt-tema="acik"], :root[data-pt-cam="saydam"], :root[data-pt-tema="acik"][data-pt-cam="saydam"] { --pt-cam: #fff; --pt-sivi: #fff; --pt-murekkep-2: #2b3640; --pt-murekkep-3: #4a5661; } }

@@ -4,7 +4,7 @@
 .yasal { position: relative; z-index: 1; max-width: 860px; margin: var(--pt-b-7) auto var(--pt-b-8); padding: var(--pt-b-7) var(--pt-b-7) var(--pt-b-6); line-height: 1.6; }
 .yasal-ust { display: flex; align-items: center; justify-content: space-between; gap: var(--pt-b-3); flex-wrap: wrap; margin-bottom: var(--pt-b-6); }
 .yasal-marka { height: auto; margin: 0; padding: 0; }
-.yasal-eylem { display: flex; align-items: center; gap: var(--pt-b-2); }
+.yasal-eylem { display: flex; align-items: center; gap: var(--pt-b-2); flex-wrap: wrap; } /* 03.12.2026: telefonda «← Ana sayfa» kesiliyordu */
 .yasal h1 { font-size: var(--pt-y-2xl); font-weight: 500; line-height: 1.25; margin-bottom: 6px; }
 .yasal .surum { color: var(--pt-murekkep-3); font-size: var(--pt-y-xs); margin-bottom: var(--pt-b-6); }
 .yasal h2 { font-size: var(--pt-y-l); font-weight: 600; margin: var(--pt-b-6) 0 var(--pt-b-2); color: var(--pt-murekkep); }

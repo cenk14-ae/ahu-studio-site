@@ -68,7 +68,7 @@
   var NS = String(AYAR.ns);
 
   function bildir(tur) {
-    try { var t = W.top; if (t && t !== W && typeof t.__kullaniciVerisiDegisti === 'function') t.__kullaniciVerisiDegisti(tur); } catch (e) { /* üst pencere yok */ }
+    try { var t = W.top; if (t && t !== W && typeof t.__kullaniciVerisiDegisti === 'function') t.__kullaniciVerisiDegisti(tur, NS); } catch (e) { /* üst pencere yok */ }
   }
 
   // ---------------- localStorage ----------------

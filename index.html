@@ -13,12 +13,13 @@
      veremediği için JS ile: çerçevedeyse görünmez kalır ve kendi adresine kaçar. -->
 <style id="cerceve-kalkan">html{display:none!important}</style>
 <script src="cerceve-kalkan.js?v=20261108a"></script>
+<script src="on-oturum.js?v=20261203a"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ALTINAY</title>
 <meta name="description" content="Klima santrali kapak yerleşimi, DXF ve Excel üretimi">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="stil.css?v=20261202a">
+<link rel="stylesheet" href="stil.css?v=20261203a">
 <!-- POINT TEMA 1.4 (02.12.2026) — giriş kartı dışındaki her şey (.pt kapsayıcıları); ayrıntı site-tema.js başı -->
 <!-- tema yazısı (Inter) burada stil.css'in @font-face'inden gelir; tema/point-tema-yazi.css yalnız yönetim/yasal sayfalarda
      (aynı adla ikinci kez tanımlanırsa giriş kartının yazısı değişiyor — 02.12.2026 denemesi) -->
@@ -344,6 +345,8 @@
 <iframe id="uygulama" title="AHU Studio" hidden></iframe>
 <!-- PROGRAM MENÜSÜ — program açıkken sağ altta cam haplar (Point Tema); üzerine gelinmezken soluk -->
 <div id="menu" class="pt site-menu" hidden>
+  <!-- 03.12.2026: telefonda menü tek düğmeye toplanır (haplar programın alt düğmelerinin üstüne biniyordu) -->
+  <button type="button" id="menu_ac" class="pt-cip menu-ac" aria-expanded="false" aria-controls="menu" aria-label="Site menüsü">Menü</button>
   <span id="menu_bulut" class="pt-hap pt-hap-cam" hidden title="Bu programdaki verin hesabına bağlı olarak bulutta saklanır; başka kullanıcılar göremez."></span>
   <a href="./" id="menu_ana" class="pt-cip" hidden>Ana sayfa</a>
   <a href="yonetim.html" id="menu_yonetim" class="pt-cip" hidden>Yönetim</a>
@@ -375,19 +378,18 @@
 <!-- 02.12.2026 (2): defer — giriş ekranı tema betiklerini beklemeden çizilsin; index.js SiteTema'yı yalnız oturum/lisans
      yanıtından SONRA (ağ beklemesi) kullanır, o ana kadar ertelenen betikler çalışmış olur (window.SiteTema denetimli) -->
 <script src="tema/point-tema.js?v=20261202a" defer></script>
-<script src="site-tema.js?v=20261203a" defer></script>
+<script src="site-tema.js?v=20261203b" defer></script>
 <script src="oturum-kapisi.js"></script>
 <script src="ikonlar.js?v=20261125a"></script>
 <script src="arka-plan.js"></script>
-<script src="efekt.js"></script>
-<script src="kullanici-verisi.js?v=20261106a"></script>
+<script src="kullanici-verisi.js?v=20261203a"></script>
 <script src="bekleme.js?v=20261106a"></script>
 <script src="kutuphane.js"></script>
 <script src="etkinlik-kaydi.js?v=20261013d"></script>
 <script src="qr-kod.js?v=20261112a"></script>
 <script src="qr-giris.js?v=20261112a"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-<script src="index.js?v=20261202b"></script>
+<script src="index.js?v=20261203a"></script>
 <script src="cerez-bildirimi.js?v=20261124a"></script>
 <script src="index-tanitim.js?v=20261108a"></script>
 </body>

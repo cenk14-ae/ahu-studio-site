@@ -275,3 +275,8 @@ tbody tr,tbody tr td{transition:background .14s}
 .cerez-band .dugme{flex:none;padding:7px 14px;font-size:13px}
 
 /* E-POSTA DOĞRULAMA ZORUNLU, #serit, ana sayfa, oturum perdesi: 02.12.2026'dan beri site-tema.css (Point Tema) */
+/* 03.12.2026 KAYITLI OTURUMLA AÇILIŞ (on-oturum.js): oturum denetlenirken giriş kartı/kozmik arka plan görünmez */
+html.oturum-bekle #giris_sahne,html.oturum-bekle #kozmik-bg,html.oturum-bekle .kozmik-perde{visibility:hidden}
+html.oturum-bekle body::after{content:"";position:fixed;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2px solid rgba(214,226,255,.18);border-top-color:rgba(214,226,255,.75);animation:oturum-don .8s linear infinite;z-index:1}
+@keyframes oturum-don{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){html.oturum-bekle body::after{animation:none}}

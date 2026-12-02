@@ -12,8 +12,8 @@
      ve Zemin görseli düğmeleri (örnek ekrandaki gibi, düğme geçilecek kipin adını yazar); kartlar zemin hazır olunca süzülür. */
 (function () {
   'use strict';
-  var SURUM = '20261203a';          // site-tema.css
-  var TEMA_SURUM = '20261202a';     // tema/ dosyaları (değişmedi) — yönetim/yasal sayfalarla aynı damga, tek önbellek
+  var SURUM = '20261203b';          // site-tema.css
+  var TEMA_SURUM = '20261203a';     // tema/ dosyaları (03.12.2026: point-tema.css 1.4.1 okunurluk yaması) — yönetim/yasal sayfalarla aynı damga, tek önbellek
   var PT = window.PT;
   if (!PT) return;   // tema dosyası inemediyse site eski görünümüyle çalışmaya devam eder
 
@@ -45,7 +45,7 @@
     zeminSozu = new Promise(function (bitti) {
       if (PT.zemin.hazirVar()) { bitti(); return; }
       var s = document.createElement('script');
-      s.src = 'tema/point-tema-zemin.js?v=' + TEMA_SURUM;
+      s.src = 'tema/point-tema-zemin.js?v=20261202a';   // 03.12: yönetim/yasal sayfalarla aynı damga (650 KB tek önbellek)
       s.onload = function () { bitti(); };
       s.onerror = function () { console.warn('Point Tema: zemin fotoğrafı inemedi, çizim zemin kullanılıyor'); bitti(); };
       document.head.appendChild(s);

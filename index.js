@@ -404,6 +404,7 @@
       $('ez_eposta').textContent = oturum.user.email || 'hesabındaki';
       $('ez_kod').value = ''; ezMesaj('');
       m.hidden = false;
+      if (window.SiteTema) SiteTema.ac(m);   // 02.12.2026 Point Tema: kendi zemini
     }
     perdeKaldir();
     setTimeout(() => $('ez_kod').focus(), 0);
@@ -775,8 +776,9 @@
     clearInterval(nabizSayac); clearInterval(sayac);
     const f = $('uygulama'); f.onload = null; f.src = 'about:blank'; f.hidden = true;
     if (window.Kutuphane) Kutuphane.kapat();
-    $('menu').hidden = true; $('ana_sayfa').hidden = true; $('giris_sahne').hidden = true; arkaPlan(true);
+    $('menu').hidden = true; $('ana_sayfa').hidden = true; $('giris_sahne').hidden = true; arkaPlan(false);
     $('oturum_perde').hidden = false;
+    if (window.SiteTema) SiteTema.ac($('oturum_perde'));   // 02.12.2026 Point Tema: perde kendi zeminiyle
   }
   $('oturum_yeniden').addEventListener('click', () => location.reload());
   $('oturum_cikis').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); location.reload(); });
@@ -979,16 +981,16 @@
   // Ana sayfa: her program bir kart. Yönetici hepsini + tam/sade seçimini + yönetimi görür;
   // kullanıcı yalnız kendisine açılan programları (AHU'da kendi sürümü, tek düğme).
   function anaSayfa(oturum, d, izinli){
-    if (!d.yonetici) {
-      document.querySelectorAll('#ana_sayfa .ana-baslik')[1].hidden = true;
-      document.querySelectorAll('#ana_sayfa .kartlar')[1].hidden = true;
-      document.querySelector('#ana_sayfa .marka .alt').textContent = '· Programlarım';
-    }
-    // Ana sayfa da giriş ekranının arka planını taşır (Cenk, 08.10.2026)
-    $('giris_sahne').hidden = true; arkaPlan(true);
+    // 02.12.2026 POINT TEMA (Cenk: «tasarım klasöründeki temayı tamamıyla bizim siteye uygula … sadece parola ile giriş
+    // ekranımız değişmesin»): ana sayfa artık kozmik arka planı değil temanın zeminini (karlı orman + sıvı cam) taşır;
+    // kartların açılış hareketi temanın data-pt-acilis kaydırmasıdır (Efekt.giris opaklık animasyonu cam bulanıklığını bozar).
+    $('ana_yonetim_bolum').hidden = !d.yonetici;
+    $('ana_ray_yonetim').hidden = !d.yonetici;
+    $('giris_sahne').hidden = true; arkaPlan(false);
     $('ana_sayfa').hidden = false;
+    if (window.SiteTema) SiteTema.ac($('ana_sayfa'));
     $('ana_kim').textContent = oturum.user.email;
-    perdeKaldir(function(){ if (window.Efekt) Efekt.giris('#ana_sayfa .pkart'); });
+    perdeKaldir();
     document.title = 'ALTINAY · Ana sayfa';
     const kac = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     // Kartın TAMAMI tıklanır (Cenk: «aç tuşu istemiyorum, kutunun herhangi bir yerine tıklayınca açılsın»).
@@ -1003,7 +1005,7 @@
       const href = '?ac=' + encodeURIComponent(p.id) + (surumler.length > 1 ? '&surum=' + surumler[0] : '');
       const diger = surumler.slice(1).map(s => '<span class="pkart-surum" role="link" tabindex="0" data-href="?ac=' + encodeURIComponent(p.id) + '&surum=' + s + '">' +
         (s === 'sade' ? 'sade sürüm' : kac(s)) + ' →</span>').join('');
-      return '<a class="pkart pkart-tik" data-id="' + kac(p.id) + '" href="' + href + '" style="--pr:' + kac(p.renk || '#4d8dff') + '">' + diger +
+      return '<a class="pkart pkart-tik pt-kart" data-id="' + kac(p.id) + '" href="' + href + '">' + diger +
         '<span class="pkart-yildiz" role="button" tabindex="-1" aria-pressed="false" title="Favorilere ekle / çıkar">☆</span>' + ikonHtml(p) + '<b>' + kac(p.ad) + '</b>' +
         '<span class="ufak">' + kac(p.aciklama || '') + '</span></a>';
     }).join('');

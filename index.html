@@ -18,32 +18,17 @@
 <title>ALTINAY</title>
 <meta name="description" content="Klima santrali kapak yerleşimi, DXF ve Excel üretimi">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="stil.css?v=20261128a">
+<link rel="stylesheet" href="stil.css?v=20261202a">
+<!-- POINT TEMA 1.4 (02.12.2026) — giriş kartı dışındaki her şey (.pt kapsayıcıları); ayrıntı site-tema.js başı -->
+<!-- tema yazısı (Inter) burada stil.css'in @font-face'inden gelir; tema/point-tema-yazi.css yalnız yönetim/yasal sayfalarda
+     (aynı adla ikinci kez tanımlanırsa giriş kartının yazısı değişiyor — 02.12.2026 denemesi) -->
+<link rel="stylesheet" href="tema/point-tema.css?v=20261202a">
+<link rel="stylesheet" href="site-tema.css?v=20261202a">
 <style>
-  #menu{position:fixed;right:12px;bottom:12px;z-index:6;display:flex;gap:6px;opacity:.35;transition:opacity .15s}
-  #menu:hover,#menu:focus-within{opacity:1}
-  #menu a,#menu button{background:var(--bg-2);border:1px solid var(--line-2);color:var(--t-2);border-radius:99px;
-    padding:5px 11px;font:inherit;font-size:12px;cursor:pointer;text-decoration:none}
-  #menu a:hover,#menu button:hover{color:var(--t-1);background:var(--bg-3)}
-  #menu_bulut{align-self:center;font-size:12px;color:var(--t-2);background:var(--bg-2);border:1px solid var(--line-2);border-radius:99px;padding:5px 11px;white-space:nowrap}
-  #menu_bulut[data-durum=hata],#menu_bulut[data-durum=cevrimdisi]{color:var(--warn,#f0b445);border-color:currentColor}
-  #menu:has(#menu_bulut[data-durum=hata]),#menu:has(#menu_bulut[data-durum=cevrimdisi]){opacity:1}
+  /* 02.12.2026: #menu ve açılır pencere kuralları site-tema.css'e taşındı (Point Tema) */
   .yukleniyor{display:flex;align-items:center;gap:10px;color:var(--t-2);font-size:13px;margin-top:18px}
   .yukleniyor i{width:16px;height:16px;border:2px solid var(--line-3);border-top-color:var(--accent);border-radius:50%;animation:don .8s linear infinite}
   @keyframes don{to{transform:rotate(360deg)}}
-  #basvuru_modal,#sifre_modal,#kosul_modal{position:fixed;inset:0;z-index:70;display:flex;padding:16px;overflow:auto;
-    background:rgba(4,6,12,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-  #basvuru_modal[hidden],#sifre_modal[hidden],#kosul_modal[hidden]{display:none}
-  #basvuru_modal .kart,#sifre_modal .kart,#kosul_modal .kart{max-width:420px;margin:auto}
-  #basvuru_modal textarea{resize:vertical}
-  .bv-ust{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .bv-ust h1{margin:0 0 4px}
-  .bv-ust button{background:none;border:0;color:var(--t-2);font-size:16px;cursor:pointer;padding:4px 8px;border-radius:6px}
-  .bv-ust button:hover{color:var(--t-1);background:var(--bg-3)}
-  .bv-not{color:var(--t-2);font-size:12.5px;line-height:1.5;margin:0 0 8px}
-  .bv-kod-satir{display:flex;gap:8px}
-  .bv-kod-satir input{flex:1;min-width:0;letter-spacing:3px}
-  .bv-kod-satir .dugme{white-space:nowrap}
   /* G-0017: doğrulanmamış e-posta uyarı kutusu (sarı, belirgin). Burada (stil.css değil): stil.css?v= önbelleği bayatken
      yeni index'in kutusu biçimsiz kalmasın. */
   .dogrulama-kutusu{margin-top:16px;padding:12px 14px;border-radius:var(--r);background:rgba(240,180,69,.13);
@@ -202,70 +187,86 @@
   </div>
 </div>
 
+<!-- AÇILIR PENCERELER — Point Tema (02.12.2026; Cenk: «tasarım klasöründeki temayı tamamıyla bizim siteye uygula …
+     sadece parola ile giriş ekranımız değişmesin»). id'ler ve olaylar AYNI (index.js); yalnız sınıflar tema sınıfı.
+     .mesaj satırının sınıfını index.js yazar (mesaj goster hata|bilgi|tamam) — görünümü site-tema.css'te. -->
+
 <!-- LİSANS BAŞVURUSU (23.10.2026) — giriş yapmış kullanıcı (demo / süresi dolmuş) başvurur; kayıt
      lisans_basvur() ile veritabanına düşer, tetikleyici yöneticiye e-posta yollar (supabase/12-bildirim.sql) -->
-<div id="basvuru_modal" hidden role="dialog" aria-modal="true" aria-labelledby="bv_baslik">
-  <form class="kart" id="bv_form">
-    <div class="bv-ust"><h1 id="bv_baslik">Lisans başvurusu</h1><button type="button" id="bv_kapat" aria-label="Kapat">✕</button></div>
-    <p class="aciklama" id="bv_aciklama">Bilgilerini bırak, Cenk Altınay seninle iletişime geçsin. Demo hesabın bu sırada açık kalır.</p>
-    <label for="bv_ad">Ad Soyad</label>
-    <input id="bv_ad" autocomplete="name" required maxlength="120">
-    <label for="bv_firma">Firma</label>
-    <input id="bv_firma" autocomplete="organization" maxlength="160">
-    <label for="bv_tel">Telefon</label>
-    <input id="bv_tel" type="tel" autocomplete="tel" maxlength="40">
-    <label for="bv_surum">İstediğin sürüm</label>
-    <select id="bv_surum">
-      <option value="tam">Pro — AHU Studio tam sürüm</option>
-      <option value="sade">Normal — sade sürüm</option>
-      <option value="">Emin değilim</option>
-    </select>
-    <label for="bv_not">Not (isteğe bağlı)</label>
-    <textarea id="bv_not" rows="3" maxlength="2000" placeholder="Kullanıcı sayısı, ilgilendiğin programlar…"></textarea>
-    <!-- E-POSTA DOĞRULAMASI (13-eposta-dogrulama.sql): yalnız 23.10–06.11 arasında doğrulamasız açılmış hesaplar kod ister -->
-    <div id="bv_dogrula" hidden>
-      <label for="bv_kod">E-posta doğrulama kodu</label>
-      <p class="bv-not" id="bv_dogrula_metin"></p>
-      <div class="bv-kod-satir">
-        <input id="bv_kod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" placeholder="6 haneli kod">
-        <button class="dugme ikincil" id="bv_kod_gonder" type="button">Kod gönder</button>
-      </div>
+<div id="basvuru_modal" class="pt site-pencere" hidden role="dialog" aria-modal="true" aria-labelledby="bv_baslik">
+  <form class="pt-kart site-pencere-kart" id="bv_form">
+    <div class="pt-kart-bas">
+      <div><h1 class="pt-baslik-2" id="bv_baslik">Lisans başvurusu</h1>
+        <p class="pt-alt" id="bv_aciklama">Bilgilerini bırak, Cenk Altınay seninle iletişime geçsin. Demo hesabın bu sırada açık kalır.</p></div>
+      <button type="button" class="pt-dugme pt-dugme-sade pt-dugme-ikon pt-dugme-k" id="bv_kapat" aria-label="Kapat">✕</button>
     </div>
-    <p class="onay-not">Başvuru bilgilerin <a href="kvkk.html" target="_blank" rel="noopener">Aydınlatma Metni</a> kapsamında işlenir.</p>
-    <button class="dugme tam" id="bv_gonder" type="submit">Başvuruyu gönder</button>
-    <div class="mesaj" id="bv_mesaj" role="status"></div>
+    <div class="pt-yigin site-form">
+      <div class="pt-alan"><label class="pt-etiket" for="bv_ad">Ad Soyad</label>
+        <input class="pt-girdi" id="bv_ad" autocomplete="name" required maxlength="120"></div>
+      <div class="pt-alan"><label class="pt-etiket" for="bv_firma">Firma</label>
+        <input class="pt-girdi" id="bv_firma" autocomplete="organization" maxlength="160"></div>
+      <div class="pt-alan"><label class="pt-etiket" for="bv_tel">Telefon</label>
+        <input class="pt-girdi" id="bv_tel" type="tel" autocomplete="tel" maxlength="40"></div>
+      <div class="pt-alan"><label class="pt-etiket" for="bv_surum">İstediğin sürüm</label>
+        <select class="pt-secim" id="bv_surum">
+          <option value="tam">Pro — AHU Studio tam sürüm</option>
+          <option value="sade">Normal — sade sürüm</option>
+          <option value="">Emin değilim</option>
+        </select></div>
+      <div class="pt-alan"><label class="pt-etiket" for="bv_not">Not (isteğe bağlı)</label>
+        <textarea class="pt-girdi" id="bv_not" rows="3" maxlength="2000" placeholder="Kullanıcı sayısı, ilgilendiğin programlar…"></textarea></div>
+      <!-- E-POSTA DOĞRULAMASI (13-eposta-dogrulama.sql): yalnız 23.10–06.11 arasında doğrulamasız açılmış hesaplar kod ister -->
+      <div class="pt-alan" id="bv_dogrula" hidden>
+        <label class="pt-etiket" for="bv_kod">E-posta doğrulama kodu</label>
+        <p class="pt-not" id="bv_dogrula_metin"></p>
+        <div class="bv-kod-satir">
+          <input class="pt-girdi" id="bv_kod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" placeholder="6 haneli kod">
+          <button class="pt-dugme" id="bv_kod_gonder" type="button">Kod gönder</button>
+        </div>
+      </div>
+      <p class="pt-not">Başvuru bilgilerin <a href="kvkk.html" target="_blank" rel="noopener">Aydınlatma Metni</a> kapsamında işlenir.</p>
+      <button class="pt-dugme pt-dugme-ana pt-dugme-blok" id="bv_gonder" type="submit">Başvuruyu gönder</button>
+      <div class="mesaj" id="bv_mesaj" role="status"></div>
+    </div>
   </form>
 </div>
 
 <!-- ŞİFRE DEĞİŞTİR (06.11.2026) — Cenk: «sitedeki kullanıcıların girdikten sonra şifre değiştirebilmesi için ekran
-     göremedim». Giriş yapmış kullanıcı açar (ana sayfa üstü · program menüsü · lisans ekranı); oturumla updateUser. -->
-<div id="sifre_modal" hidden role="dialog" aria-modal="true" aria-labelledby="sd_baslik">
-  <form class="kart" id="sd_form">
-    <div class="bv-ust"><h1 id="sd_baslik">Şifre değiştir</h1><button type="button" id="sd_kapat" aria-label="Kapat">✕</button></div>
-    <p class="aciklama" id="sd_kim">En az 6 karakter; yalnız rakam da olabilir.</p>
-    <input type="email" id="sd_eposta" autocomplete="username" hidden>
-    <label for="sd_yeni">Yeni şifre</label>
-    <input id="sd_yeni" type="password" autocomplete="new-password" required minlength="6" maxlength="72">
-    <label for="sd_tekrar">Yeni şifre (tekrar)</label>
-    <input id="sd_tekrar" type="password" autocomplete="new-password" required minlength="6" maxlength="72">
-    <button class="dugme tam" id="sd_gonder" type="submit">Şifreyi değiştir</button>
-    <div class="mesaj" id="sd_mesaj" role="status"></div>
+     göremedim». Giriş yapmış kullanıcı açar (ana sayfa · program menüsü · lisans ekranı); oturumla updateUser. -->
+<div id="sifre_modal" class="pt site-pencere" hidden role="dialog" aria-modal="true" aria-labelledby="sd_baslik">
+  <form class="pt-kart site-pencere-kart" id="sd_form">
+    <div class="pt-kart-bas">
+      <div><h1 class="pt-baslik-2" id="sd_baslik">Şifre değiştir</h1>
+        <p class="pt-alt" id="sd_kim">En az 6 karakter; yalnız rakam da olabilir.</p></div>
+      <button type="button" class="pt-dugme pt-dugme-sade pt-dugme-ikon pt-dugme-k" id="sd_kapat" aria-label="Kapat">✕</button>
+    </div>
+    <div class="pt-yigin site-form">
+      <input type="email" id="sd_eposta" autocomplete="username" hidden>
+      <div class="pt-alan"><label class="pt-etiket" for="sd_yeni">Yeni şifre</label>
+        <input class="pt-girdi" id="sd_yeni" type="password" autocomplete="new-password" required minlength="6" maxlength="72"></div>
+      <div class="pt-alan"><label class="pt-etiket" for="sd_tekrar">Yeni şifre (tekrar)</label>
+        <input class="pt-girdi" id="sd_tekrar" type="password" autocomplete="new-password" required minlength="6" maxlength="72"></div>
+      <button class="pt-dugme pt-dugme-ana pt-dugme-blok" id="sd_gonder" type="submit">Şifreyi değiştir</button>
+      <div class="mesaj" id="sd_mesaj" role="status"></div>
+    </div>
   </form>
 </div>
 
 <!-- KOŞUL ONAYI (24.11.2026) — koşulları bu sürümde kabul etmemiş hesap (eski hesaplar, koşullar değişince) girişte
      bir kez onaylar; onaylanmadan programlara geçilmez (index.js kosulTamam, supabase/22-kvkk-onay.sql kosul_onayla) -->
-<div id="kosul_modal" hidden role="dialog" aria-modal="true" aria-labelledby="ko_baslik">
-  <form class="kart" id="ko_form">
-    <h1 id="ko_baslik">Koşullar güncellendi</h1>
-    <p class="aciklama">Devam etmek için güncel <a href="kosullar.html" target="_blank" rel="noopener">Kullanım Koşulları</a>'nı onayla. Kişisel verilerinin nasıl işlendiği <a href="kvkk.html" target="_blank" rel="noopener">Aydınlatma Metni</a>'nde.</p>
-    <div class="onay-kutulari">
-      <label class="onay"><input type="checkbox" id="ko_kosul"> <span>Kullanım Koşulları'nı okudum, kabul ediyorum ve <strong>18 yaşından büyüğüm</strong>.</span></label>
-      <label class="onay"><input type="checkbox" id="ko_kimlik"> <span>Hesaptaki ad soyad, firma ve e-posta bilgilerinin <strong>bana ait</strong> olduğunu beyan ederim.</span></label>
+<div id="kosul_modal" class="pt site-pencere" hidden role="dialog" aria-modal="true" aria-labelledby="ko_baslik">
+  <form class="pt-kart site-pencere-kart" id="ko_form">
+    <div class="pt-kart-bas">
+      <div><h1 class="pt-baslik-2" id="ko_baslik">Koşullar güncellendi</h1>
+        <p class="pt-alt">Devam etmek için güncel <a href="kosullar.html" target="_blank" rel="noopener">Kullanım Koşulları</a>'nı onayla. Kişisel verilerinin nasıl işlendiği <a href="kvkk.html" target="_blank" rel="noopener">Aydınlatma Metni</a>'nde.</p></div>
     </div>
-    <button class="dugme tam" id="ko_gonder" type="submit">Onayla ve devam et</button>
-    <p class="alt-not"><button class="baglanti" id="ko_cikis" type="button">Çıkış</button></p>
-    <div class="mesaj" id="ko_mesaj" role="status"></div>
+    <div class="pt-yigin site-form">
+      <label class="pt-onay site-onay"><input type="checkbox" id="ko_kosul"><span class="pt-onay-kutu"></span><span>Kullanım Koşulları'nı okudum, kabul ediyorum ve <strong>18 yaşından büyüğüm</strong>.</span></label>
+      <label class="pt-onay site-onay"><input type="checkbox" id="ko_kimlik"><span class="pt-onay-kutu"></span><span>Hesaptaki ad soyad, firma ve e-posta bilgilerinin <strong>bana ait</strong> olduğunu beyan ederim.</span></label>
+      <button class="pt-dugme pt-dugme-ana pt-dugme-blok" id="ko_gonder" type="submit">Onayla ve devam et</button>
+      <p class="site-alt-not"><button class="pt-dugme pt-dugme-sade pt-dugme-k" id="ko_cikis" type="button">Çıkış</button></p>
+      <div class="mesaj" id="ko_mesaj" role="status"></div>
+    </div>
   </form>
 </div>
 
@@ -273,73 +274,95 @@
      çıksın herşeyi kaplasın». lisanslar.eposta_dogrulandi boş hesapta girişten sonra tüm ekranı kaplar, kapatılamaz;
      kod e-postaya gider (eposta_kodu_gonder), doğrulanınca (eposta_kodu_dogrula, supabase/23-eposta-zorunlu.sql) kalkar.
      Metinler JS'te textContent ile basılır (index.js EPOSTA ZORUNLU). -->
-<div id="eposta_zorunlu" hidden role="alertdialog" aria-modal="true" aria-labelledby="ez_baslik" aria-describedby="ez_metin">
-  <form class="kart" id="ez_form" autocomplete="off">
-    <div class="ez-serit">Hesabını kullanmak için e-posta doğrulaması gerekli</div>
-    <h1 id="ez_baslik">E-posta adresini doğrula</h1>
-    <p class="aciklama" id="ez_metin"><b id="ez_eposta"></b> adresine 6 haneli kod gönderelim; kodu aşağıya yaz.
-      <span class="ez-bilgi" tabindex="0" title="E-posta gelmezse gereksiz (spam) klasörüne bak. Kod 15 dakika geçerli, 5 yanlış denemede düşer.">ⓘ</span></p>
-    <label for="ez_kod">Doğrulama kodu</label>
-    <div class="bv-kod-satir">
-      <input id="ez_kod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" placeholder="6 haneli kod">
-      <button class="dugme ikincil" id="ez_kod_gonder" type="button">Kod gönder</button>
+<div id="eposta_zorunlu" class="pt site-pencere site-pencere-zorunlu" hidden role="alertdialog" aria-modal="true" aria-labelledby="ez_baslik" aria-describedby="ez_metin">
+  <div class="pt-zemin" aria-hidden="true"></div>
+  <form class="pt-kart site-pencere-kart" id="ez_form" autocomplete="off">
+    <div class="ez-serit" data-pt-simge="uyari">Hesabını kullanmak için e-posta doğrulaması gerekli</div>
+    <div class="pt-yigin site-form">
+      <h1 class="pt-baslik-2" id="ez_baslik">E-posta adresini doğrula</h1>
+      <p class="pt-alt" id="ez_metin"><b id="ez_eposta"></b> adresine 6 haneli kod gönderelim; kodu aşağıya yaz.
+        <span class="ez-bilgi" tabindex="0" title="E-posta gelmezse gereksiz (spam) klasörüne bak. Kod 15 dakika geçerli, 5 yanlış denemede düşer.">ⓘ</span></p>
+      <div class="pt-alan"><label class="pt-etiket" for="ez_kod">Doğrulama kodu</label>
+        <div class="bv-kod-satir">
+          <input class="pt-girdi" id="ez_kod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" placeholder="6 haneli kod">
+          <button class="pt-dugme" id="ez_kod_gonder" type="button">Kod gönder</button>
+        </div></div>
+      <button class="pt-dugme pt-dugme-ana pt-dugme-blok" id="ez_dogrula" type="submit">Doğrula</button>
+      <div class="mesaj" id="ez_mesaj" role="status"></div>
+      <p class="site-alt-not"><button class="pt-dugme pt-dugme-sade pt-dugme-k" id="ez_cikis" type="button">Çıkış yap</button></p>
     </div>
-    <button class="dugme tam" id="ez_dogrula" type="submit">Doğrula</button>
-    <div class="mesaj" id="ez_mesaj" role="status"></div>
-    <p class="alt-not"><button class="baglanti" id="ez_cikis" type="button">Çıkış yap</button></p>
   </form>
 </div>
 
-<!-- ANA SAYFA — yalnız yönetici görür: program seçimi + yönetim -->
-<div id="ana_sayfa" hidden>
-  <div class="ust">
-    <div class="marka"><span class="isaret"></span>ALTINAY <span class="alt">· Ana sayfa</span></div>
-    <span class="bosluk"></span>
-    <span class="kim" id="ana_kim"></span>
-    <button class="dugme ikincil kucuk" id="ana_sifre" type="button">Şifre değiştir</button>
-    <button class="dugme ikincil kucuk" id="ana_cikis" type="button">Çıkış</button>
+<!-- ANA SAYFA — Point Tema kabuğu: solda ray (telefonda sağ üstte menü düğmesi), üstte cam şerit, program kartları.
+     Kartları index.js anaSayfa() basar (sınıflar pkart* — sürükle/favori bunlara bağlı); açılışta kartlar sırayla
+     kayarak gelir (data-pt-acilis). Zemin fotoğrafı ve sıvı cam SiteTema.ac() ile ilk açılışta kurulur. -->
+<div id="ana_sayfa" class="pt site-ana" hidden>
+  <div class="pt-zemin" aria-hidden="true"></div>
+  <div class="pt-kabuk">
+    <nav class="pt-ray" aria-label="Bölümler">
+      <div class="pt-ray-ic">
+        <div class="pt-ray-marka"><span class="pt-marka-isaret" aria-hidden="true"></span><span>ALTINAY</span></div>
+        <a class="pt-ray-oge" href="./" aria-current="page" data-pt-simge="pano"><span id="ana_ray_programlar">Programlar</span></a>
+        <a class="pt-ray-oge" href="yonetim.html" id="ana_ray_yonetim" data-pt-simge="tablo"><span>Yönetim</span></a>
+        <div class="pt-ray-ayrac"></div>
+        <button type="button" class="pt-ray-oge" data-site-tema-dugme data-pt-simge="gunes"><span>Açık tema</span></button>
+        <button type="button" class="pt-ray-oge" id="ana_sifre" data-pt-simge="ayar"><span>Şifre değiştir</span></button>
+        <button type="button" class="pt-ray-oge" id="ana_cikis" data-pt-simge="ileri"><span>Çıkış</span></button>
+      </div>
+    </nav>
+    <main class="pt-govde">
+      <header class="pt-ust">
+        <div class="pt-ust-baslik">
+          <h1 class="pt-baslik-1" id="ana_programlar_baslik">Programlar</h1>
+          <p class="pt-alt" id="ana_kim"></p>
+        </div>
+        <div class="pt-ust-eylem">
+          <span class="pt-hap pt-hap-cam" id="sira_ipucu" data-pt-simge="bilgi" hidden>Sürükleyerek yerleştir · ☆ ile favori seç</span>
+          <button type="button" class="pt-dugme pt-dugme-sade pt-dugme-k sira-dugme" id="sira_sifirla" hidden>Varsayılan sıra</button>
+          <button type="button" class="pt-dugme pt-dugme-k sira-dugme" id="fav_dugme" hidden>Tümü</button>
+          <button type="button" class="pt-dugme pt-dugme-k sira-dugme" id="sira_dugme" hidden>Düzenle</button>
+        </div>
+      </header>
+      <div class="kartlar site-kartlar" id="ana_programlar" data-pt-acilis></div>
+      <section class="site-bolum" id="ana_yonetim_bolum" aria-labelledby="ana_yonetim_baslik">
+        <h2 class="pt-hap pt-hap-cam site-bolum-bas" id="ana_yonetim_baslik">Yönetim</h2>
+        <div class="kartlar site-kartlar" data-pt-acilis>
+          <a class="pkart pt-kart" href="yonetim.html">
+            <span class="pkart-ikon yonetim"></span>
+            <b>Yönetim ve ayarlar</b>
+            <span class="ufak">Kullanıcılar, lisanslar, roller ve program dosyaları</span>
+          </a>
+        </div>
+      </section>
+    </main>
   </div>
-  <main>
-    <div class="ana-baslik-satir">
-      <h2 class="ana-baslik" id="ana_programlar_baslik">Programlar</h2>
-      <span class="sira-ipucu" id="sira_ipucu" hidden>Sürükleyerek yerleştir · ☆ ile favori seç</span>
-      <span class="bosluk"></span>
-      <button type="button" class="sira-dugme" id="sira_sifirla" hidden>Varsayılan sıra</button>
-      <button type="button" class="sira-dugme" id="fav_dugme" hidden>Tümü</button>
-      <button type="button" class="sira-dugme" id="sira_dugme" hidden>Düzenle</button>
-    </div>
-    <div class="kartlar" id="ana_programlar"></div>
-    <h2 class="ana-baslik">Yönetim</h2>
-    <div class="kartlar">
-      <a class="pkart" href="yonetim.html">
-        <span class="pkart-ikon yonetim"></span>
-        <b>Yönetim ve ayarlar</b>
-        <span class="ufak">Kullanıcılar, lisanslar, roller ve program dosyaları</span>
-      </a>
-    </div>
-  </main>
 </div>
 
 <iframe id="uygulama" title="AHU Studio" hidden></iframe>
-<div id="menu" hidden>
-  <span id="menu_bulut" hidden title="Bu programdaki verin hesabına bağlı olarak bulutta saklanır; başka kullanıcılar göremez."></span>
-  <a href="./" id="menu_ana" hidden>Ana sayfa</a>
-  <a href="yonetim.html" id="menu_yonetim" hidden>Yönetim</a>
-  <button type="button" id="menu_basvuru" hidden>Lisans başvurusu</button>
-  <button type="button" id="menu_sifre">Şifre değiştir</button>
-  <button type="button" id="menu_cikis">Çıkış</button>
+<!-- PROGRAM MENÜSÜ — program açıkken sağ altta cam haplar (Point Tema); üzerine gelinmezken soluk -->
+<div id="menu" class="pt site-menu" hidden>
+  <span id="menu_bulut" class="pt-hap pt-hap-cam" hidden title="Bu programdaki verin hesabına bağlı olarak bulutta saklanır; başka kullanıcılar göremez."></span>
+  <a href="./" id="menu_ana" class="pt-cip" hidden>Ana sayfa</a>
+  <a href="yonetim.html" id="menu_yonetim" class="pt-cip" hidden>Yönetim</a>
+  <button type="button" id="menu_basvuru" class="pt-cip" hidden>Lisans başvurusu</button>
+  <button type="button" id="menu_sifre" class="pt-cip">Şifre değiştir</button>
+  <button type="button" id="menu_cikis" class="pt-cip">Çıkış</button>
 </div>
-<div id="serit" hidden></div>
+<div id="serit" class="pt site-serit" hidden></div>
 
 <!-- TEK OTURUM: hesap başka cihazda açılınca bu cihazın üstü örtülür (program kapatılmaz) -->
-<div class="sahne" id="oturum_perde" hidden>
-  <div class="kart">
-    <div class="marka"><span class="isaret"></span>ALTINAY</div>
-    <h1>Oturum kapatıldı</h1>
-    <p class="aciklama">Hesabın başka bir cihazda açıldı. Bir hesap aynı anda tek cihazda kullanılabildiği için
-      buradaki program kapatıldı.</p>
-    <button class="dugme tam" id="oturum_yeniden" type="button">Yeniden aç</button>
-    <p class="alt-not"><button class="baglanti" id="oturum_cikis" type="button">Çıkış</button></p>
+<div id="oturum_perde" class="pt site-pencere site-pencere-zorunlu" hidden>
+  <div class="pt-zemin" aria-hidden="true"></div>
+  <div class="pt-kart site-pencere-kart">
+    <div class="pt-ray-marka site-marka"><span class="pt-marka-isaret" aria-hidden="true"></span><span>ALTINAY</span></div>
+    <div class="pt-yigin site-form">
+      <h1 class="pt-baslik-2">Oturum kapatıldı</h1>
+      <p class="pt-alt">Hesabın başka bir cihazda açıldı. Bir hesap aynı anda tek cihazda kullanılabildiği için
+        buradaki program kapatıldı.</p>
+      <button class="pt-dugme pt-dugme-ana pt-dugme-blok" id="oturum_yeniden" type="button">Yeniden aç</button>
+      <p class="site-alt-not"><button class="pt-dugme pt-dugme-sade pt-dugme-k" id="oturum_cikis" type="button">Çıkış</button></p>
+    </div>
   </div>
 </div>
 
@@ -347,6 +370,8 @@
      (/dist/umd/supabase.js «hash») ve indirilen dosyanın SHA-256'sı, 07.11.2026'da ikisi de doğrulandı. Sürüm yükseltilirse özet de değişmeli. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha256-qGftvPsCk3Cu7HIj3WGAtWC2IfvjvGTGWE+wNp0be84=" crossorigin="anonymous"></script>
 <script src="config.js?v=20261125a"></script>
+<script src="tema/point-tema.js?v=20261202a"></script>
+<script src="site-tema.js?v=20261202a"></script>
 <script src="oturum-kapisi.js"></script>
 <script src="ikonlar.js?v=20261125a"></script>
 <script src="arka-plan.js"></script>
@@ -358,7 +383,7 @@
 <script src="qr-kod.js?v=20261112a"></script>
 <script src="qr-giris.js?v=20261112a"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-<script src="index.js?v=20261130a"></script>
+<script src="index.js?v=20261202a"></script>
 <script src="cerez-bildirimi.js?v=20261124a"></script>
 <script src="index-tanitim.js?v=20261108a"></script>
 </body>

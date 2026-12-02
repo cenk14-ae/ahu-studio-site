@@ -1,0 +1,199 @@
+/* SİTE TEMASI — Point Tema 1.4 üstüne sitenin kendi parçaları (02.12.2026)
+   Cenk: «tasarım klasöründeki temayı tamamıyla bizim siteye uygula teması animasyonu vs tamamen uygulamalısın
+   sadece parola ile giriş ekranımız değişmesin».
+   Yalnız .pt kapsayıcıları (ana sayfa, açılır pencereler, program menüsü, oturum perdesi) ve programın üstündeki
+   göstergeler. Giriş kartı (#giris_sahne) stil.css'te, DOKUNULMADI.
+   Kurallar (tema KILAVUZ.md §4, §8): renk ve ölçü yalnız --pt- değişkenleriyle; backdrop-filter değeri var() ile
+   YAZILMAZ (Safari); cam içeren kapsayıcıya opacity animasyonu verilmez (açılış yalnız kaydırma). */
+
+/* ---- color-scheme yalnız tema bölümlerinde ---------------------------------------------------------
+   point-tema.css :root'a color-scheme koyar; giriş kartındaki tarayıcı denetimleri (onay kutuları, kaydırma çubuğu)
+   ve çerçeveler (Turnstile, program) eskisi gibi kalsın diye belge kökü normal, .pt bölümleri temanın kipinde. */
+:root, :root[data-pt-tema] { color-scheme: normal; }
+.pt { color-scheme: dark; }
+:root[data-pt-tema="acik"] .pt { color-scheme: light; }
+
+/* ---- Ana sayfa ----------------------------------------------------------------------------------- */
+#ana_sayfa.pt { position: relative; z-index: 2; min-height: 100vh; min-height: 100svh; }
+.site-kartlar { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--pt-b-4); }
+.site-bolum { display: flex; flex-direction: column; align-items: flex-start; gap: var(--pt-b-3); }
+.site-bolum > .site-kartlar { align-self: stretch; }
+.site-bolum-bas { font-size: var(--pt-y-xs); letter-spacing: .04em; text-transform: uppercase; }
+
+/* Program kartı: kartın tamamı tıklanır (index.js — pkart* sınıfları sürükle/favori için kalır) */
+.pt .pkart {
+  display: flex; flex-direction: column; gap: 6px;
+  color: var(--pt-murekkep); text-decoration: none;
+  transition: transform var(--pt-sure) var(--pt-egri), box-shadow var(--pt-sure);
+}
+.pt .pkart b { font-size: var(--pt-y-l); font-weight: 600; line-height: 1.3; }
+.pt .pkart .ufak { font-size: var(--pt-y-s); color: var(--pt-murekkep-2); line-height: 1.45; }
+.pt a.pkart:hover {
+  transform: translateY(-3px);
+  box-shadow: inset 0 0 0 1px var(--pt-vurgu), inset 0 1px 0 var(--pt-parlak-kenar), 0 14px 34px -14px var(--pt-isima);
+}
+.pt a.pkart:active { transform: translateY(-1px) scale(.99); }
+.pt a.pkart:focus-visible { outline: 2px solid var(--pt-vurgu); outline-offset: 3px; }
+/* Simge: tek vurgu rengi (tema kuralı 1) */
+.pt .pkart-ikon {
+  width: 46px; height: 46px; margin-bottom: 6px; border-radius: var(--pt-r-kutu);
+  display: grid; place-items: center;
+  color: var(--pt-vurgu); background: var(--pt-vurgu-yumusak);
+  transition: transform var(--pt-sure) var(--pt-egri);
+}
+.pt .pkart-ikon svg { width: 24px; height: 24px; }
+.pt .pkart-ikon svg circle.n { fill: currentColor; stroke: none; }
+.pt a.pkart:hover .pkart-ikon { transform: scale(1.06) rotate(-3deg); }
+.pt .pkart-ikon.yonetim { color: var(--pt-murekkep-2); background: var(--pt-yuzey-2); }
+/* Öteki sürüm bağlantısı (yalnız yönetici, AHU) — kartın sağ üst köşesinde hap */
+.pt .pkart-surum {
+  position: absolute; top: 14px; right: 14px; z-index: 2;
+  display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: var(--pt-r-hap);
+  background: var(--pt-yuzey-2); color: var(--pt-murekkep-2); font-size: var(--pt-y-xs); font-weight: 500;
+  transition: background var(--pt-sure-hizli), color var(--pt-sure-hizli);
+}
+.pt .pkart-surum:hover, .pt .pkart-surum:focus-visible { background: var(--pt-vurgu-yumusak); color: var(--pt-vurgu); outline: none; }
+
+/* Sıra düzenleme ve favoriler (20.11.2026 davranışı aynı; yalnız görünüm) */
+.pt .sira-dugme.acik { background: var(--pt-vurgu-dolgu); color: var(--pt-vurgu-ustu); }
+#ana_programlar.duzen .pkart { cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none;
+  box-shadow: inset 0 0 0 1px var(--pt-vurgu-yumusak), inset 0 0 0 2px var(--pt-cizgi); }
+#ana_programlar.duzen .pkart:hover { transform: none; }
+#ana_programlar.duzen .pkart:hover .pkart-ikon { transform: none; }
+#ana_programlar.duzen .pkart.tasiniyor { cursor: grabbing; z-index: 5; transition: none;
+  box-shadow: inset 0 0 0 1.5px var(--pt-vurgu), 0 18px 40px -10px var(--pt-isima); }
+#ana_programlar.duzen .pkart-surum { display: none; }
+.pt .pkart-yildiz {
+  display: none; position: absolute; top: 10px; right: 12px; z-index: 3;
+  font-size: 20px; line-height: 1; padding: 4px 6px; border-radius: var(--pt-r-kontrol);
+  color: var(--pt-murekkep-3); cursor: pointer; -webkit-user-select: none; user-select: none; touch-action: manipulation;
+}
+#ana_programlar.duzen .pkart-yildiz { display: block; }
+#ana_programlar.duzen .pkart-yildiz:hover { color: var(--pt-murekkep); background: var(--pt-yuzey-2); }
+#ana_programlar.duzen .pkart.favori { box-shadow: inset 0 0 0 1.5px var(--pt-vurgu), inset 0 1px 0 var(--pt-parlak-kenar); }
+.pt .pkart.favori .pkart-yildiz { color: var(--pt-vurgu); }
+.pt .pkart.fav-gizli { display: none !important; }
+
+/* ---- Açılır pencereler (şifre, lisans başvurusu, koşul onayı, e-posta doğrulama, oturum perdesi) ------ */
+.pt.site-pencere {
+  position: fixed; inset: 0; z-index: 70;
+  display: flex; padding: var(--pt-b-4); overflow: auto;
+  background: var(--pt-ortu-gorsel);
+}
+.pt.site-pencere[hidden] { display: none; }
+/* Arkayı hafifçe bulanıklaştırır (Safari: değer düz yazılır) */
+.pt.site-pencere:not(.site-pencere-zorunlu) { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+/* Zorunlu ekranlar (e-posta doğrulama, oturum kapatıldı) her şeyi kaplar: kendi zeminleri var */
+.pt.site-pencere-zorunlu { background: var(--pt-zemin); }
+#eposta_zorunlu.pt { z-index: 400; }      /* efekt perdesinin (300) de üstünde — 28.11.2026 kuralı */
+#oturum_perde.pt { z-index: 20; }
+.site-pencere-kart { position: relative; z-index: 1; width: 100%; max-width: 440px; margin: auto; }
+#eposta_zorunlu .site-pencere-kart { max-width: 460px; }
+.site-form { gap: var(--pt-b-3); }
+.site-pencere-kart .pt-kart-bas { margin-bottom: var(--pt-b-3); }
+.site-pencere-kart .pt-kart-bas .pt-alt { margin-top: 6px; }
+.site-pencere-kart textarea.pt-girdi { height: auto; min-height: 84px; padding: 10px 12px; line-height: 1.45; resize: vertical; }
+.site-pencere-kart .pt-alt b { color: var(--pt-murekkep); overflow-wrap: anywhere; }
+.bv-kod-satir { display: flex; gap: var(--pt-b-2); }
+.bv-kod-satir .pt-girdi { flex: 1; min-width: 0; letter-spacing: 3px; }
+#ez_kod { letter-spacing: 4px; font-size: var(--pt-y-l); }
+.site-onay { align-items: flex-start; color: var(--pt-murekkep-2); line-height: 1.45; }
+.site-onay strong { color: var(--pt-murekkep); font-weight: 600; }
+.site-alt-not { display: flex; justify-content: center; }
+.site-marka { height: auto; padding: 0; margin-bottom: var(--pt-b-4); }
+/* ray dışındaki marka satırı: tema ray etiketini üzerine gelinene kadar gizler, telefonda kaldırır — burada hep görünür */
+.pt-ray-marka.site-marka { display: flex; }
+.pt-ray-marka.site-marka > span:last-child { opacity: 1; }
+/* E-posta zorunlu: kartın tepesinde uyarı şeridi (renk + simge + yazı) */
+.ez-serit {
+  display: flex; align-items: center; gap: var(--pt-b-2);
+  margin: calc(-1 * var(--pt-b-5)) calc(-1 * var(--pt-b-5)) var(--pt-b-4);
+  padding: var(--pt-b-3) var(--pt-b-5);
+  border-radius: var(--pt-r-kart) var(--pt-r-kart) 0 0;
+  background: var(--pt-uyari-yumusak); color: var(--pt-uyari);
+  font-weight: 600; font-size: var(--pt-y-s); line-height: 1.4;
+}
+.ez-serit .pt-simge { flex: none; width: 18px; height: 18px; }
+.ez-bilgi { display: inline-block; color: var(--pt-murekkep-3); cursor: help; margin-left: 2px; }
+.ez-bilgi:hover, .ez-bilgi:focus { color: var(--pt-murekkep); outline: none; }
+
+/* İleti satırı: index.js sınıfı yazar (mesaj goster hata|bilgi|tamam). Durum = renk + simge + yazı. */
+.pt .mesaj { display: none; margin: 0; padding: 10px 12px; border-radius: var(--pt-r-kutu); font-size: var(--pt-y-s); line-height: 1.5; }
+.pt .mesaj.goster { display: flex; gap: 8px; align-items: flex-start; }
+.pt .mesaj.goster::before { flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 11px; font-weight: 700; line-height: 1; margin-top: 1px; color: var(--pt-zemin); }
+.pt .mesaj.hata { background: var(--pt-hata-yumusak); color: var(--pt-hata); }
+.pt .mesaj.bilgi { background: var(--pt-vurgu-yumusak); color: var(--pt-vurgu); }
+.pt .mesaj.tamam { background: var(--pt-iyi-yumusak); color: var(--pt-iyi); }
+/* simge dairesi durumun renginde, içindeki işaret zemin renginde */
+.pt .mesaj.hata::before { content: "!"; background: var(--pt-hata); }
+.pt .mesaj.bilgi::before { content: "i"; background: var(--pt-vurgu); }
+.pt .mesaj.tamam::before { content: "✓"; background: var(--pt-iyi); }
+
+/* ---- Program açıkken: sağ altta menü, alt ortada lisans şeridi ------------------------------------ */
+#menu.pt {
+  position: fixed; right: 12px; bottom: 12px; z-index: 6;
+  display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end;
+  min-height: 0; background: none;
+}
+/* soluklaştırma çiplerin kendisinde (cam içeren kapsayıcıya opacity verilmez — kılavuz §8) */
+#menu.pt > * { opacity: .4; transition: opacity var(--pt-sure); }
+#menu.pt:hover > *, #menu.pt:focus-within > * { opacity: 1; }
+#menu.pt[hidden] { display: none; }
+#menu.pt .pt-cip { height: 30px; padding: 0 12px; font-size: var(--pt-y-xs); text-decoration: none; }
+#menu.pt .pt-cip:hover { color: var(--pt-murekkep); }
+#menu_bulut { white-space: nowrap; }
+#menu_bulut[data-durum=hata], #menu_bulut[data-durum=cevrimdisi] { background: var(--pt-uyari-yumusak); color: var(--pt-uyari); }
+#menu.pt:has(#menu_bulut[data-durum=hata]) > *, #menu.pt:has(#menu_bulut[data-durum=cevrimdisi]) > * { opacity: 1; }
+
+#serit.pt {
+  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 5;
+  max-width: min(640px, calc(100% - 24px));
+  padding: 9px 14px; border-radius: var(--pt-r-kutu);
+  background: var(--pt-cam-dolu); color: var(--pt-uyari);
+  box-shadow: inset 0 0 0 1px var(--pt-uyari), 0 10px 30px -12px var(--pt-zemin);
+  min-height: 0; font-size: var(--pt-y-s); line-height: 1.45;
+}
+#serit.pt[hidden] { display: none; }
+
+/* İşleniyor göstergesi (bekleme.js) — sunucu işi 1 sn'yi geçince ortada çıkar; tema camı */
+#isleniyor { background: var(--pt-ortu-gorsel); }
+#isleniyor .isl-kart {
+  padding: var(--pt-b-4) var(--pt-b-5); border: 0; border-radius: var(--pt-r-kart);
+  background: var(--pt-cam-dolu); color: var(--pt-murekkep);
+  box-shadow: inset 0 0 0 1px var(--pt-cizgi), inset 0 1px 0 var(--pt-parlak-kenar), 0 18px 50px -18px var(--pt-zemin);
+  font-family: var(--pt-yazi);
+}
+#isleniyor b { color: var(--pt-murekkep); }
+#isleniyor span, #isleniyor em { color: var(--pt-murekkep-2); }
+#isleniyor .isl-donen { background: conic-gradient(from 0deg, transparent 0 25%, var(--pt-vurgu) 100%); }
+
+/* Çerez bilgi bandı (cerez-bildirimi.js): giriş ekranında ESKİ görünümünde kalır; tema bölümleri açıkken tema camı;
+   ana sayfada rayın sağında durur (sol alttaki ray düğmelerini örtmesin) */
+:is(body:has(#ana_sayfa:not([hidden])), body:has(#oturum_perde:not([hidden])), body:has(#eposta_zorunlu:not([hidden])), body:has(#menu:not([hidden]))) .cerez-band {
+  border: 0; border-radius: var(--pt-r-kart);
+  background: var(--pt-cam-dolu); color: var(--pt-murekkep); font-family: var(--pt-yazi);
+  box-shadow: inset 0 0 0 1px var(--pt-cizgi), inset 0 1px 0 var(--pt-parlak-kenar), 0 18px 50px -18px var(--pt-zemin);
+}
+:is(body:has(#ana_sayfa:not([hidden])), body:has(#oturum_perde:not([hidden])), body:has(#eposta_zorunlu:not([hidden])), body:has(#menu:not([hidden]))) .cerez-band p { color: var(--pt-murekkep-2); }
+:is(body:has(#ana_sayfa:not([hidden])), body:has(#oturum_perde:not([hidden])), body:has(#eposta_zorunlu:not([hidden])), body:has(#menu:not([hidden]))) .cerez-band a { color: var(--pt-vurgu); }
+:is(body:has(#ana_sayfa:not([hidden])), body:has(#oturum_perde:not([hidden])), body:has(#eposta_zorunlu:not([hidden])), body:has(#menu:not([hidden]))) .cerez-band .dugme { border: 0; border-radius: var(--pt-r-hap); background: var(--pt-vurgu-dolgu); color: var(--pt-vurgu-ustu); box-shadow: none; font-weight: 600; }
+
+body:has(#ana_sayfa:not([hidden])) .cerez-band { left: calc(60px + 2 * var(--pt-b-5)); bottom: var(--pt-b-5); }
+
+@media (max-width: 760px) {
+  .site-kartlar { grid-template-columns: 1fr; }
+  /* telefonda ray sağ üstte yuvarlak menü düğmesine iner: üst şeridin sağ ucu ona yer bıraksın */
+  #ana_sayfa .pt-ust { margin-right: 56px; }
+  body:has(#ana_sayfa:not([hidden])) .cerez-band { left: 12px; bottom: 12px; }
+  #menu.pt { left: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt .pkart, .pt .pkart-ikon { transition: none; }
+  .pt a.pkart:hover, .pt a.pkart:hover .pkart-ikon { transform: none; }
+}
+/* Düzen kipinde kartlar DOM'da taşınır: hiçbir animasyon yeniden başlamasın (data-pt-acilis zaten 1,5 sn sonra kalkar) */
+#ana_programlar.duzen > * { animation: none; }
+@media (max-width: 760px) {
+  .ez-serit { margin: calc(-1 * var(--pt-b-4)) calc(-1 * var(--pt-b-4)) var(--pt-b-4); padding: var(--pt-b-3) var(--pt-b-4); }
+}

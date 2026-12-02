@@ -4,14 +4,42 @@
   const $ = id => document.getElementById(id);
   // G-0016 S5: index.js ile aynı PKCE akışı — bu sayfa adresteki #access_token=… belirtecini oturum olarak KURMAZ
   // (oturum enjeksiyonu). Kaynak: https://supabase.com/docs/guides/auth/sessions/pkce-flow
+  // POINT TEMA 1.4 (02.12.2026, Cenk: «tasarım klasöründeki temayı tamamıyla bizim siteye uygula, teması animasyonu vs
+  // tamamen uygulamalısın, sadece parola ile giriş ekranımız değişmesin»). Kılavuz §2: tema tercihi, fotoğraf zemin +
+  // WebGL sıvı cam, telefonda menü düğmesi, simgeler. Eski efekt.js perdesi (stil.css'e bağlıydı) yerine açılış
+  // animasyonu temadaki data-pt-acilis'tir (yonetim.html). Tema yüklenemezse sayfa yine çalışır.
+  const PT = window.PT || null;
+  if (PT) {
+    PT.tema.baslat(); PT.zemin.kur(); PT.ray.kur(); PT.simgeleriKur();
+    const temaYaz = () => {
+      const koyu = PT.tema.oku() === 'koyu';
+      $('tema_yazi').textContent = koyu ? 'Açık tema' : 'Koyu tema';
+      $('tema').setAttribute('data-pt-simge', koyu ? 'gunes' : 'ay');
+      PT.simgeleriKur($('tema').parentNode);
+    };
+    $('tema').addEventListener('click', () => { PT.tema.degistir(); });
+    document.addEventListener('pt:tema', temaYaz);
+    temaYaz();
+  } else { $('tema').hidden = true; }
+  // Durum simgesi (temanın sabit SVG metni; kullanıcı verisi içermez). Tema yoksa boş.
+  const simge = ad => PT ? PT.simge(ad) : '';
+  // Durum hapı: renk + simge + yazı (kılavuz §4.4). Metin her zaman kaçışlı gelir.
+  const hap = (tur, ad, metinKacisli, ek) => '<span class="pt-hap pt-hap-' + tur + '"' + (ek || '') + '>' + simge(ad) + metinKacisli + '</span>';
+
   const sb = window.supabase.createClient(A.SUPABASE_URL, A.SUPABASE_ANON_KEY, { auth: { flowType: 'pkce' } });
-  const PERDE = window.Efekt ? Efekt.perde() : { bitir: function (cb) { if (cb) cb(); } };
-  let perdeKalkti = false;
-  function perdeKaldir(cb){ if (perdeKalkti) return; perdeKalkti = true; PERDE.bitir(cb); }
-  setTimeout(function(){ perdeKaldir(); }, 12000);
   let liste = [], yoneticiler = new Set(), firmalar = [];
 
-  function mesaj(m, tur){ const e = $('mesaj'); e.textContent = m || ''; e.className = 'mesaj' + (m ? ' goster ' + (tur||'bilgi') : ''); }
+  // İleti satırı: temada kart + durum simgesi; metin textContent ile yazılır (kaçışa gerek yok, HTML yorumlanmaz)
+  const MESAJ_SIMGE = { hata: 'hata', tamam: 'onay', bilgi: 'bilgi' };
+  function mesaj(m, tur){
+    const e = $('mesaj'); tur = tur || 'bilgi';
+    e.textContent = '';
+    e.className = 'mesaj' + (m ? ' goster pt-kart pt-kart-dar ' + tur : '');
+    if (!m) return;
+    const s = document.createElement('span'); s.className = 'mesaj-simge'; s.innerHTML = simge(MESAJ_SIMGE[tur] || 'bilgi');
+    const t = document.createElement('span'); t.textContent = m;
+    e.append(s, t);
+  }
   // G-0014 S7 (CWE-209; OWASP Error Handling Cheat Sheet): ham sunucu iletisi (SQL/PostgREST/Storage) ekrana basılmaz;
   // bilinen durumlar Türkçe, gerisi genel ileti — ayrıntı yalnız tarayıcı konsolunda (console.warn).
   // Kendi SQL fonksiyonlarımızın `raise exception` iletileri (SQLSTATE P0001) Türkçe olduğu için aynen gösterilir.
@@ -42,7 +70,6 @@
     $('kim').textContent = data.session.user.email;
     const { data: d, error } = await sb.rpc('lisans_durumu');
     if (error || !d || !d.yonetici) {
-      perdeKaldir();
       // G-0014 §4.3: taslak 05'ten sonra yönetici yetkisi aal2 ister; şifreyle girilmiş (aal1) oturumda kod gerekli
       let aal = null;
       try { const r = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); if (!r.error) aal = r.data; } catch (e) {}
@@ -61,9 +88,10 @@
   async function mfaDurum(){
     let data = null, error = null;
     try { ({ data, error } = await sb.auth.mfa.listFactors()); } catch (e) { error = e; }
-    if (error || !data) { if (error) console.warn('[hata ayrıntısı]', error); $('mfa_durum').textContent = 'okunamadı'; $('mfa_baslat').hidden = true; faktorleriGoster(null); return; }
+    if (error || !data) { if (error) console.warn('[hata ayrıntısı]', error); $('mfa_durum').innerHTML = simge('hata') + 'okunamadı'; $('mfa_durum').className = 'pt-hap pt-hap-hata'; $('mfa_baslat').hidden = true; faktorleriGoster(null); return; }
     const acik = (data.totp || []).some(f => f.status === 'verified');
-    $('mfa_durum').textContent = acik ? 'Açık' : 'Kapalı';
+    $('mfa_durum').innerHTML = acik ? simge('onay') + 'Açık' : simge('uyari') + 'Kapalı';
+    $('mfa_durum').className = 'pt-hap ' + (acik ? 'pt-hap-iyi' : 'pt-hap-uyari');
     $('mfa_baslat').hidden = acik;
     if (acik) { $('mfa_kayit').hidden = true; MFA_FAKTOR = null; }
     faktorleriGoster(data.all || []);
@@ -174,7 +202,6 @@
     firmalar = (f || []).slice().sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
     liste = data; ciz(); firmaCiz();
     basvurulariYukle();
-    perdeKaldir(function(){ if (window.Efekt) Efekt.giris('.panel:not([hidden])'); });
   }
   $('tazele').addEventListener('click', yukle);
 
@@ -186,13 +213,13 @@
     $('basvuru_say').textContent = data.length ? data.length + ' başvuru' : '';
     $('basvuru_satirlar').innerHTML = data.length ? data.map(b =>
       '<tr data-bid="' + b.id + '">' +
-        '<td data-e="Tarih">' + tarihSaat(b.olusturma) + '</td>' +
-        '<td data-e="Kullanıcı"><b>' + kac(b.ad || '—') + '</b><br><span class="ufak">' + kac(b.eposta) + (b.firma ? ' · ' + kac(b.firma) : '') + '</span></td>' +
-        '<td data-e="Telefon">' + (b.telefon ? '<a href="tel:' + kac(b.telefon.replace(/[^\d+]/g, '')) + '">' + kac(b.telefon) + '</a>' : '—') + '</td>' +
+        '<td data-e="Tarih" class="pt-sayi">' + tarihSaat(b.olusturma) + '</td>' +
+        '<td data-e="Kullanıcı"><b>' + kac(b.ad || '—') + '</b><br><span class="pt-not">' + kac(b.eposta) + (b.firma ? ' · ' + kac(b.firma) : '') + '</span></td>' +
+        '<td data-e="Telefon" class="pt-sayi">' + (b.telefon ? '<a href="tel:' + kac(b.telefon.replace(/[^\d+]/g, '')) + '">' + kac(b.telefon) + '</a>' : '—') + '</td>' +
         '<td data-e="İstenen">' + kac(ISTENEN[b.surum] || '—') + '</td>' +
-        '<td data-e="Not" style="white-space:pre-wrap;max-width:340px">' + kac(b.mesaj || '') + '</td>' +
-        '<td><button class="dugme ikincil kucuk sil" data-is="basvuru_sil" type="button">Sil</button></td>' +
-      '</tr>').join('') : '<tr><td colspan="6" style="color:var(--t-3)">Henüz başvuru yok.</td></tr>';
+        '<td data-e="Not" class="y-uzun-not">' + kac(b.mesaj || '') + '</td>' +
+        '<td><button class="pt-dugme pt-dugme-k y-sil" data-is="basvuru_sil" type="button">Sil</button></td>' +
+      '</tr>').join('') : '<tr><td colspan="6" class="pt-not">Henüz başvuru yok.</td></tr>';
   }
   $('basvuru_satirlar').addEventListener('click', async e => {
     const b = e.target.closest('[data-is=basvuru_sil]'); if (!b) return;
@@ -214,14 +241,15 @@
 
   // Kullanıcının açabildiği programlar — satırın altında aç/kapat düğmeleri (Kaydet ile yazılır)
   function programSatiri(l){
-    if (yoneticiler.has(l.user_id)) return '<tr class="prog-satir" data-id="' + l.user_id + '"><td colspan="9" class="ufak">Programlar: yönetici hepsini açar · admincenk kodu: yöneticide her zaman çalışır</td></tr>';
+    if (yoneticiler.has(l.user_id)) return '<tr class="prog-satir" data-id="' + l.user_id + '"><td colspan="9" class="pt-not">Programlar: yönetici hepsini açar · admincenk kodu: yöneticide her zaman çalışır</td></tr>';
     const acik = new Set(l.programlar || []);
-    return '<tr class="prog-satir" data-id="' + l.user_id + '"><td colspan="9"><span class="ufak" style="margin-right:8px">Programlar:</span>' +
-      A.PROGRAMLAR.map(p => '<button type="button" class="prog' + (acik.has(p.id) ? ' acik' : '') + '" data-prog="' + kac(p.id) +
-        '" aria-pressed="' + acik.has(p.id) + '" style="--pr:' + kac(p.renk || '#4d8dff') + '" title="Aç/kapat — Kaydet ile yazılır">' + kac(p.ad) + '</button>').join('') +
+    // Point Tema: aç/kapa = pt-cip (seçili: aria-pressed="true", tek vurgu rengi); program renkleri kullanılmaz
+    return '<tr class="prog-satir" data-id="' + l.user_id + '"><td colspan="9"><span class="pt-not y-prog-ad">Programlar:</span>' +
+      A.PROGRAMLAR.map(p => '<button type="button" class="pt-cip prog' + (acik.has(p.id) ? ' acik' : '') + '" data-prog="' + kac(p.id) +
+        '" aria-pressed="' + acik.has(p.id) + '" title="Aç/kapat — Kaydet ile yazılır">' + kac(p.ad) + '</button>').join('') +
       // ADMINCENK İZNİ (11.11.2026): AHU Studio'da 'admincenk' yazınca imalat modu (gerçek kapak yerleşimi) açılsın mı
-      '<span class="ufak" style="margin:0 8px 0 14px">AHU Studio:</span><button type="button" class="prog' + (l.admin_kod ? ' acik' : '') +
-        '" data-adminkod="1" aria-pressed="' + !!l.admin_kod + '" style="--pr:#e0a33a" title="Açıksa bu kullanıcıda admincenk kodu çalışır (gizli imalat modu: gerçek kapak yerleşimi, santral seçimi). Kaydet ile yazılır">admincenk kodu</button>' +
+      '<span class="pt-not y-prog-ad y-prog-ad-ara">AHU Studio:</span><button type="button" class="pt-cip prog' + (l.admin_kod ? ' acik' : '') +
+        '" data-adminkod="1" aria-pressed="' + !!l.admin_kod + '" title="Açıksa bu kullanıcıda admincenk kodu çalışır (gizli imalat modu: gerçek kapak yerleşimi, santral seçimi). Kaydet ile yazılır">admincenk kodu</button>' +
       '</td></tr>';
   }
 
@@ -229,9 +257,10 @@
   // Doğrulamamış hesap «Aktif» yapılsa bile giriş yapamaz (Confirm email açık, G-0015) — işaret bunu önceden gösterir.
   // 23.10–06.11 arasında doğrulamasız açılmış eski hesaplarda alan, lisans başvurusundaki kodla dolana kadar boş kalır.
   function dogrulamaIsareti(l){
+    // Point Tema: renk + simge + yazı (✓ işareti onay simgesine döndü)
     return l.eposta_dogrulandi
-      ? ' <span class="ufak" style="display:inline;color:var(--ok);white-space:nowrap" title="E-posta doğrulandı: ' + kac(tarihSaat(l.eposta_dogrulandi)) + '">✓ doğrulandı</span>'
-      : ' <span class="ufak" style="display:inline;color:var(--warn);white-space:nowrap" title="E-posta adresi doğrulanmadı — Aktif yapılsa bile doğrulama bağlantısına tıklayana kadar giriş yapamaz">doğrulanmadı</span>';
+      ? ' ' + hap('iyi', 'onay', 'doğrulandı', ' title="E-posta doğrulandı: ' + kac(tarihSaat(l.eposta_dogrulandi)) + '"')
+      : ' ' + hap('uyari', 'uyari', 'doğrulanmadı', ' title="E-posta adresi doğrulanmadı — Aktif yapılsa bile doğrulama bağlantısına tıklayana kadar giriş yapamaz"');
   }
 
   function ciz(){
@@ -242,29 +271,34 @@
     $('say').textContent = liste.length + ' kullanıcı' + (bekleyen ? ' · ' + bekleyen + ' onay bekliyor' : '');
     $('satirlar').innerHTML = gor.map(l => {
       const [c, t] = durum(l);
+      // Point Tema durum hapı: Geçerli = iyi, Pasif = uyarı, Süresi doldu = hata (renk + simge + yazı)
+      const DH = { ok: ['iyi', 'onay'], bekliyor: ['uyari', 'uyari'], bitti: ['hata', 'hata'] }[c];
+      // Onay kutusu temada label.pt-onay; data-alan'lı input aynı kalır (Kaydet onu okur), ad ekran okuyucu için
+      const onay = (alan, acik, ad, baslik) => '<label class="pt-onay"' + (baslik ? ' title="' + baslik + '"' : '') + '><input type="checkbox" data-alan="' + alan + '"' + (acik ? ' checked' : '') +
+        '><span class="pt-onay-kutu"></span><span class="pt-gizli-gorsel">' + ad + '</span></label>';
       return '<tr data-id="' + l.user_id + '">' +
-        '<td data-e="Kullanıcı" class="k-kim"><button type="button" class="eposta" data-is="gecmis" title="Giriş ve etkinlik geçmişi">' + kac(l.eposta) + '</button>' + dogrulamaIsareti(l) + '<input data-alan="ad" value="' + kac(l.ad) + '" placeholder="Ad Soyad (antete yazılır)" title="Excel antetinin ÇİZEN hücresine yazılır" style="margin:4px 0 2px;min-width:180px"><br>' +
-          '<select data-alan="firma_id" title="Ortak santral kütüphanesi bu firmaya göre" style="margin:2px 0;padding:5px 7px;font-size:12.5px;min-width:180px">' + firmaSecenek(l.firma_id) + '</select>' +
-          (l.firma ? '<div class="ufak" title="Kayıt olurken yazdığı firma">Kayıtta: ' + kac(l.firma) + '</div>' : '') + '</td>' +
-        '<td data-e="Durum"><span class="rozet ' + c + '">' + t + '</span>' + (l.demo ? ' <span class="rozet bekliyor" title="Dosya indiremez">Demo</span>' : '') + '</td>' +
-        '<td data-e="Aktif"><input type="checkbox" data-alan="aktif"' + (l.aktif ? ' checked' : '') + ' style="width:auto"></td>' +
-        '<td data-e="Demo"><input type="checkbox" data-alan="demo"' + (l.demo ? ' checked' : '') + ' style="width:auto" title="Demo: arayüzü kullanır, Excel / DXF / dosya indiremez"></td>' +
+        '<td data-e="Kullanıcı" class="k-kim"><button type="button" class="eposta" data-is="gecmis" title="Giriş ve etkinlik geçmişi">' + kac(l.eposta) + '</button>' + dogrulamaIsareti(l) + '<input class="pt-girdi y-kucuk" data-alan="ad" value="' + kac(l.ad) + '" placeholder="Ad Soyad (antete yazılır)" title="Excel antetinin ÇİZEN hücresine yazılır">' +
+          '<select class="pt-secim y-kucuk" data-alan="firma_id" title="Ortak santral kütüphanesi bu firmaya göre">' + firmaSecenek(l.firma_id) + '</select>' +
+          (l.firma ? '<div class="pt-not" title="Kayıt olurken yazdığı firma">Kayıtta: ' + kac(l.firma) + '</div>' : '') + '</td>' +
+        '<td data-e="Durum"><span class="y-haplar">' + hap(DH[0], DH[1], t) + (l.demo ? hap('uyari', 'bilgi', 'Demo', ' title="Dosya indiremez"') : '') + '</span></td>' +
+        '<td data-e="Aktif">' + onay('aktif', l.aktif, 'Aktif') + '</td>' +
+        '<td data-e="Demo">' + onay('demo', l.demo, 'Demo', 'Demo: arayüzü kullanır, Excel / DXF / dosya indiremez') + '</td>' +
         (yoneticiler.has(l.user_id)
-          ? '<td data-e="Rol"><span class="rozet yonetici">Yönetici</span><input type="hidden" data-alan="surum" value="tam"></td>'
-          : '<td data-e="Rol"><select data-alan="surum"><option value="sade"' + (l.surum === 'sade' ? ' selected' : '') + '>Normal — sade sürüm</option><option value="tam"' + (l.surum === 'tam' ? ' selected' : '') + '>Pro — tam sürüm</option></select></td>') +
-        '<td data-e="Bitiş" style="white-space:nowrap"><input type="date" data-alan="bitis" value="' + (l.bitis || '') + '" style="width:150px"> <button class="dugme ikincil kucuk" data-is="yil" type="button" title="Bitişe 1 yıl ekle">+1 yıl</button></td>' +
+          ? '<td data-e="Rol">' + hap('vurgu', 'ayar', 'Yönetici') + '<input type="hidden" data-alan="surum" value="tam"></td>'
+          : '<td data-e="Rol"><select class="pt-secim y-kucuk" data-alan="surum"><option value="sade"' + (l.surum === 'sade' ? ' selected' : '') + '>Normal — sade sürüm</option><option value="tam"' + (l.surum === 'tam' ? ' selected' : '') + '>Pro — tam sürüm</option></select></td>') +
+        '<td data-e="Bitiş" class="y-bitis"><input class="pt-girdi y-kucuk" type="date" data-alan="bitis" value="' + (l.bitis || '') + '"> <button class="pt-dugme pt-dugme-sade pt-dugme-k" data-is="yil" type="button" title="Bitişe 1 yıl ekle">+1 yıl</button></td>' +
         (l.notOkundu
-          ? '<td data-e="Not"><input data-alan="notlar" value="' + kac(l.notlar) + '" placeholder="—" style="min-width:140px"></td>'
-          : '<td data-e="Not"><input data-alan="notlar" value="" placeholder="notlar okunamadı" disabled title="Not okunamadı; Kaydet bu satırın notuna dokunmaz" style="min-width:140px"></td>') +
-        '<td data-e="Son giriş" class="ufak">' + tarihSaat(l.son_giris) +
+          ? '<td data-e="Not"><input class="pt-girdi y-kucuk" data-alan="notlar" value="' + kac(l.notlar) + '" placeholder="—"></td>'
+          : '<td data-e="Not"><input class="pt-girdi y-kucuk" data-alan="notlar" value="" placeholder="notlar okunamadı" disabled title="Not okunamadı; Kaydet bu satırın notuna dokunmaz"></td>') +
+        '<td data-e="Son giriş" class="pt-not">' + tarihSaat(l.son_giris) +
           (l.aktif_oturum && !yoneticiler.has(l.user_id)
             ? '<br><span title="' + kac(l.oturum_cihaz || '') + '">Açık: ' + kac(cihazAdi(l.oturum_cihaz)) + ' · ' + tarihSaat(l.oturum_zamani) + '</span>' +
               ' <button class="baglanti" data-is="oturum" type="button" title="Bu oturumu kapat (kullanıcı yeniden giriş yapmak zorunda kalır)">düşür</button>'
             : '') + '</td>' +
-        '<td class="k-is" style="white-space:nowrap"><button class="dugme kucuk" data-is="kaydet" type="button">Kaydet</button>' +
-          (yoneticiler.has(l.user_id) ? '' : ' <button class="dugme ikincil kucuk sil" data-is="sil" type="button" title="Hesabı ve lisansını kalıcı olarak sil">Sil</button>') + '</td>' +
+        '<td class="k-is"><button class="pt-dugme pt-dugme-k" data-is="kaydet" type="button">Kaydet</button>' +
+          (yoneticiler.has(l.user_id) ? '' : ' <button class="pt-dugme pt-dugme-k y-sil" data-is="sil" type="button" title="Hesabı ve lisansını kalıcı olarak sil">Sil</button>') + '</td>' +
         '</tr>' + programSatiri(l);
-    }).join('') || '<tr><td colspan="9" class="ufak">Kayıt yok.</td></tr>';
+    }).join('') || '<tr><td colspan="9" class="pt-not">Kayıt yok.</td></tr>';
   }
 
   // kullanici-sil yanıtındaki hata kodları → Türkçe (kod: supabase/functions/kullanici-sil/index.ts)
@@ -397,8 +431,8 @@
       (gZiyaretler.length && canli(gZiyaretler[0]) ? ' · <span class="canli">şu an açık</span>' : '') +
       '<br>Son 30 gün: <b>' + son30.length + '</b> ziyaret · aktif <b>' + sure(toplam) + '</b>' +
       (Object.keys(prg).length ? '<br>' + Object.entries(prg).sort((a, b) => b[1] - a[1]).map(([a, s]) => kac(a) + ' <b>' + sure(s) + '</b>').join(' · ') : '') +
-      (gSonu ? '' : '<br><span class="ufak">(özet yüklenen kayıtlardan; daha eskiler için aşağıdan yükle)</span>');
-    if (!gZiyaretler.length) { $('g_govde').innerHTML = '<p class="ufak" style="margin-top:14px">Henüz kayıt yok. Kayıt 13.10.2026 akşamından sonraki girişlerde tutulur.</p>'; return; }
+      (gSonu ? '' : '<br><span class="pt-not">(özet yüklenen kayıtlardan; daha eskiler için aşağıdan yükle)</span>');
+    if (!gZiyaretler.length) { $('g_govde').innerHTML = '<p class="pt-not g-bos">Henüz kayıt yok. Kayıt 13.10.2026 akşamından sonraki girişlerde tutulur.</p>'; return; }
     let gun = '', h = '';
     gZiyaretler.forEach(z => {
       const d = new Date(z.baslangic), g = d.toLocaleDateString('tr-TR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
@@ -411,7 +445,7 @@
         '<span class="g-cihaz" title="' + kac(z.cihaz || '') + '">' + kac(cihazAdi(z.cihaz)) + '</span>' +
         '<button class="baglanti" type="button" data-g="olay">Neler yaptı ▸</button></div></div>';
     });
-    if (!gSonu) h += '<p style="text-align:center;margin-top:12px"><button class="dugme ikincil kucuk" type="button" data-g="daha">Daha eski kayıtlar</button></p>';
+    if (!gSonu) h += '<p class="g-daha"><button class="pt-dugme pt-dugme-k" type="button" data-g="daha">Daha eski kayıtlar</button></p>';
     $('g_govde').innerHTML = h;
   }
   $('g_govde').addEventListener('click', async e => {
@@ -423,9 +457,9 @@
     const { data, error } = await sb.from('etkinlikler').select('zaman,olay,adet').eq('ziyaret_id', kutu.dataset.z).order('zaman').order('id').limit(3000);
     b.disabled = false; b.textContent = 'Gizle ▾';
     const d = document.createElement('div'); d.className = 'g-olaylar';
-    d.innerHTML = error ? '<span class="ufak">Okunamadı: ' + kac(yHata(error)) + '</span>'
+    d.innerHTML = error ? '<span class="pt-not">Okunamadı: ' + kac(yHata(error)) + '</span>'
       : (data || []).map(o => '<div class="g-olay"><time>' + saat(o.zaman, true) + '</time><span>' + kac(o.olay) + (o.adet > 1 ? ' <span class="adet">×' + o.adet + '</span>' : '') + '</span></div>').join('')
-        || '<span class="ufak">Bu ziyarette kaydedilen bir işlem yok (yalnız baktı).</span>';
+        || '<span class="pt-not">Bu ziyarette kaydedilen bir işlem yok (yalnız baktı).</span>';
     kutu.appendChild(d);
   });
   $('g_kapat').addEventListener('click', () => $('gecmis').close());
@@ -440,11 +474,11 @@
     $('firma_say').textContent = firmalar.length + ' firma';
     $('firma_satirlar').innerHTML = firmalar.map(f => {
       const uye = liste.filter(l => l.firma_id === f.id);
-      return '<tr data-firma="' + f.id + '"><td><input data-alan="firma_ad" value="' + kac(f.ad) + '" maxlength="120" style="min-width:200px"></td>' +
-        '<td class="ufak">' + (uye.length ? uye.map(l => kac(l.ad || l.eposta)).join(', ') : '—') + '</td>' +
-        '<td style="white-space:nowrap"><button class="dugme kucuk" data-firma-is="kaydet" type="button">Kaydet</button> ' +
-        '<button class="dugme ikincil kucuk" data-firma-is="sil" type="button">Sil</button></td></tr>';
-    }).join('') || '<tr><td colspan="3" class="ufak">Henüz firma yok.</td></tr>';
+      return '<tr data-firma="' + f.id + '"><td><input class="pt-girdi y-kucuk" data-alan="firma_ad" value="' + kac(f.ad) + '" maxlength="120" aria-label="Firma adı"></td>' +
+        '<td class="pt-not">' + (uye.length ? uye.map(l => kac(l.ad || l.eposta)).join(', ') : '—') + '</td>' +
+        '<td class="y-eylem"><button class="pt-dugme pt-dugme-k" data-firma-is="kaydet" type="button">Kaydet</button> ' +
+        '<button class="pt-dugme pt-dugme-k y-sil" data-firma-is="sil" type="button">Sil</button></td></tr>';
+    }).join('') || '<tr><td colspan="3" class="pt-not">Henüz firma yok.</td></tr>';
   }
   $('firma_ekle').addEventListener('click', async () => {
     const ad = $('firma_yeni').value.trim();
@@ -490,10 +524,10 @@
     $('dosyalar').innerHTML = Object.keys(A.DOSYALAR).map(k => {
       const ad = A.DOSYALAR[k], f = bilgi[ad];
       const durumMetni = f ? (Math.round((f.metadata && f.metadata.size || 0) / 1024) + ' KB · ' + tarihSaat(f.updated_at || f.created_at)) : 'Henüz yüklenmedi';
-      return '<div class="dosya"><b>' + DOSYA_ACIKLAMA[k][0] + ' <span class="ufak" style="display:inline">(' + ad + ')</span></b>' +
-        '<span class="ufak">' + DOSYA_ACIKLAMA[k][1] + '<br>' + durumMetni + '</span>' +
-        '<input type="file" accept=".html,text/html" data-dosya="' + ad + '">' +
-        '<button class="dugme kucuk" data-yukle="' + ad + '" type="button" style="margin-top:8px">Yükle / güncelle</button></div>';
+      return '<div class="pt-kutu y-dosya"><b>' + DOSYA_ACIKLAMA[k][0] + ' <span class="pt-not">(' + kac(ad) + ')</span></b>' +
+        '<span class="pt-not y-dosya-bilgi">' + DOSYA_ACIKLAMA[k][1] + '<br>' + durumMetni + '</span>' +
+        '<input type="file" class="y-dosya-sec" accept=".html,text/html" data-dosya="' + kac(ad) + '" aria-label="' + kac(ad) + ' dosyasını seç">' +
+        '<button class="pt-dugme pt-dugme-k" data-yukle="' + kac(ad) + '" type="button">Yükle / güncelle</button></div>';
     }).join('');
   }
   $('dosyalar').addEventListener('click', async e => {

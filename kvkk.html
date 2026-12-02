@@ -5,17 +5,21 @@
 <!-- 24.11.2026 — KVKK aydınlatma metni (Cenk: «kvkk taslağı tamam işte diğer sitelerde uygulanan ne ise öyle olsun»).
      Kaynak taslak: ALTINAY/Araclar/.ajan/isler/20261108-site-ek-guvenlik/kvkk-taslak.md (6698 s. Kanun m.10, m.5, m.9, m.11, m.13).
      Metin sürümü kayıt formundaki onay sürümüyle (index.js KOSUL_SURUM, supabase/22-kvkk-onay.sql) aynı tutulur. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kişisel Verilerin İşlenmesine İlişkin Aydınlatma Metni — ALTINAY</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="stil.css?v=20261124a">
-<link rel="stylesheet" href="yasal.css?v=20261124a">
+<!-- 02.12.2026 Point Tema (Cenk: «tasarım klasöründeki temayı tamamıyla bizim siteye uygula»); zemin fotoğrafı data: → img-src data: -->
+<link rel="stylesheet" href="tema/point-tema-yazi.css?v=20261202a">
+<link rel="stylesheet" href="tema/point-tema.css?v=20261202a">
+<link rel="stylesheet" href="yasal.css?v=20261202a">
 </head>
-<body>
-<main class="yasal">
-  <header><span class="marka">ALTINAY</span><a href="./">← Ana sayfa</a></header>
+<body class="pt">
+<div class="pt-zemin" aria-hidden="true"></div>
+<main class="yasal pt-kart">
+  <header class="yasal-ust"><span class="pt-ray-marka yasal-marka"><span class="pt-marka-isaret" aria-hidden="true"></span><span>ALTINAY</span></span>
+    <span class="yasal-eylem"><button type="button" class="pt-dugme pt-dugme-sade pt-dugme-k" data-yasal-tema data-pt-simge="gunes"><span>Açık tema</span></button><a class="pt-dugme pt-dugme-k" href="./">← Ana sayfa</a></span></header>
   <h1>Kişisel Verilerin İşlenmesine İlişkin Aydınlatma Metni</h1>
   <p class="surum">Sürüm 24.11.2026</p>
 
@@ -27,7 +31,7 @@
   İletişim: <a class="posta" href="#">—</a></p>
 
   <h2>2. İşlenen kişisel veriler</h2>
-  <div class="tablo"><table>
+  <div class="pt-tablo-sar"><table class="pt-tablo">
     <tr><th>Veri grubu</th><th>Veriler</th><th>Ne zaman</th></tr>
     <tr><td>Kimlik ve iletişim</td><td>Ad soyad, firma adı, e-posta adresi</td><td>Kayıt; lisans başvurusu</td></tr>
     <tr><td>Lisans başvurusu</td><td>Ad, firma, telefon, istenen sürüm, mesaj</td><td>Lisans başvurusu formu</td></tr>
@@ -43,7 +47,7 @@
   18 yaşından küçük olduğu anlaşılan kişinin hesabı ve verileri silinir.</p>
 
   <h2>3. İşleme amaçları ve hukuki sebepler</h2>
-  <div class="tablo"><table>
+  <div class="pt-tablo-sar"><table class="pt-tablo">
     <tr><th>Amaç</th><th>Hukuki sebep (Kanun m.5/2)</th></tr>
     <tr><td>Hesap oluşturma, e-posta doğrulama, giriş, şifre sıfırlama</td><td>(c) Sözleşmenin kurulması veya ifasıyla doğrudan ilgili olması</td></tr>
     <tr><td>Lisansın yönetimi, programlara erişim, demo süresinin işletilmesi</td><td>(c) Sözleşmenin kurulması veya ifası</td></tr>
@@ -63,7 +67,7 @@
   <h2>5. Aktarılan taraflar ve yurt dışına aktarım</h2>
   <p>Hizmet, kendi sunucusu yerine aşağıdaki hizmet sağlayıcılarla çalışır. Bu sağlayıcılar verileri ALTINAY adına ve yalnız hizmetin
   sunulması için işler. Sağlayıcıların bir kısmı yurt dışında yerleşiktir ya da veriyi yurt dışındaki sunucularda işler.</p>
-  <div class="tablo"><table>
+  <div class="pt-tablo-sar"><table class="pt-tablo">
     <tr><th>Alıcı</th><th>Amaç</th><th>Aktarılan veriler</th><th>Yer</th></tr>
     <tr><td>Supabase, Inc.</td><td>Veritabanı, kimlik doğrulama, dosya deposu</td><td>2. bölümdeki veriler</td><td>Veri merkezi AB (Frankfurt); şirket ABD</td></tr>
     <tr><td>Resend</td><td>Doğrulama, şifre sıfırlama ve bildirim e-postaları</td><td>E-posta adresi, ad, firma, başvuru içeriği</td><td>Yurt dışı</td></tr>
@@ -75,7 +79,7 @@
   <p>Yurt dışına aktarım, Kanunun 9. maddesinde öngörülen şartlara ve usule uygun olarak yapılır.</p>
 
   <h2>6. Saklama süreleri</h2>
-  <div class="tablo"><table>
+  <div class="pt-tablo-sar"><table class="pt-tablo">
     <tr><th>Veri</th><th>Süre</th></tr>
     <tr><td>Hesap, lisans ve iletişim bilgileri; bulut yedeği</td><td>Hesap silinene kadar (hesap silinince depodaki yedek de silinir)</td></tr>
     <tr><td>E-postası doğrulanmamış kayıtlar</td><td>7 gün; doğrulanmazsa kendiliğinden silinir</td></tr>
@@ -115,6 +119,8 @@
 
   <nav class="diger"><a href="kosullar.html">Kullanım Koşulları</a><a href="cerez.html">Çerez Politikası</a><a href="./">Ana sayfa</a></nav>
 </main>
-<script src="yasal.js?v=20261124a"></script>
+<script src="tema/point-tema-zemin.js?v=20261202a"></script>
+<script src="tema/point-tema.js?v=20261202a"></script>
+<script src="yasal.js?v=20261202a"></script>
 </body>
 </html>

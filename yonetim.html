@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-pt-tema="koyu">
 <head>
 <meta charset="utf-8">
 <!-- İÇERİK GÜVENLİK POLİTİKASI (G-0016, S11). Kaynak: W3C CSP Level 3; MDN «Content-Security-Policy». Satır içi betik YOK
@@ -15,128 +15,140 @@
 <title>ALTINAY · Yönetim</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="stil.css?v=20261124a">
-<style>
-  /* ETKİNLİK GEÇMİŞİ (13.10.2026): e-postaya tıklayınca açılan pencere */
-  button.eposta{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;text-decoration:underline dotted var(--t-3);text-underline-offset:3px}
-  button.eposta:hover{color:var(--accent-2)}
-  #gecmis{margin:auto;width:min(860px,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:0;border:1px solid var(--line-2);border-radius:12px;background:var(--bg-1);color:var(--t-1);box-shadow:0 24px 70px rgba(0,0,0,.55)}
-  #gecmis::backdrop{background:rgba(4,6,12,.6)}
-  #gecmis .g-bas{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;gap:12px;padding:16px 18px 12px;background:var(--bg-1);border-bottom:1px solid var(--line)}
-  #gecmis .g-bas h3{font-size:15px;font-weight:600;margin:0 0 4px}
-  #gecmis .g-ozet{font-size:12.5px;color:var(--t-2);line-height:1.6}
-  #gecmis .g-ozet b{color:var(--t-1);font-weight:600}
-  #gecmis .g-govde{padding:6px 18px 18px}
-  #gecmis .g-gun{font-size:12px;font-weight:600;color:var(--t-3);text-transform:uppercase;letter-spacing:.04em;margin:16px 0 6px}
-  #gecmis .g-ziy{border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--bg-2)}
-  #gecmis .g-ust{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:9px 12px;font-size:13px}
-  #gecmis .g-saat{font-variant-numeric:tabular-nums;font-weight:600;min-width:104px}
-  #gecmis .g-prog{min-width:170px}
-  #gecmis .g-sure{color:var(--t-2);font-size:12.5px}
-  #gecmis .g-cihaz{color:var(--t-3);font-size:12px}
-  #gecmis .g-ust .baglanti{margin-left:auto}
-  #gecmis .g-olaylar{border-top:1px solid var(--line);padding:6px 12px 10px;font-size:12.5px;max-height:340px;overflow:auto}
-  #gecmis .g-olay{display:flex;gap:10px;padding:2px 0}
-  #gecmis .g-olay time{color:var(--t-3);font-variant-numeric:tabular-nums;flex:none}
-  #gecmis .g-olay .adet{color:var(--t-3)}
-  #gecmis .canli{color:var(--ok);font-weight:600}
-  @media (max-width:600px){ #gecmis .g-saat,#gecmis .g-prog{min-width:0} #gecmis .g-ust .baglanti{margin-left:0} }
-</style>
+<!-- POINT TEMA 1.4 (02.12.2026, Cenk: «tasarım klasöründeki temayı tamamıyla bizim siteye uygula, teması animasyonu vs
+     tamamen uygulamalısın, sadece parola ile giriş ekranımız değişmesin»). Yönetim artık stil.css'e bağlı değil
+     (stil.css giriş ekranınındır); temada karşılığı olmayan yerleşim kuralları yonetim.css'te. Zemin fotoğrafı data: URL
+     (img-src data:), Inter yazısı tema/ altında dosya (font-src 'self'). -->
+<link rel="stylesheet" href="tema/point-tema-yazi.css?v=20261202a">
+<link rel="stylesheet" href="tema/point-tema.css?v=20261202a">
+<link rel="stylesheet" href="yonetim.css?v=20261202a">
 </head>
-<body>
-<div id="efekt-perde"></div>
-<div class="ust">
-  <div class="marka"><span class="isaret"></span>ALTINAY <span class="alt">· Yönetim</span></div>
-  <span class="bosluk"></span>
-  <span class="kim" id="kim"></span>
-  <a class="dugme ikincil kucuk" href="./">Programa dön</a>
-  <button class="dugme ikincil kucuk" id="cikis" type="button">Çıkış</button>
+<body class="pt">
+<div class="pt-zemin" aria-hidden="true"></div>
+
+<div class="pt-kabuk">
+  <nav class="pt-ray" aria-label="Bölümler">
+    <div class="pt-ray-ic">
+      <div class="pt-ray-marka"><span class="pt-marka-isaret" aria-hidden="true"></span><span>ALTINAY</span></div>
+      <a class="pt-ray-oge" href="#panel_basvuru" data-pt-simge="bilgi"><span>Lisans başvuruları</span></a>
+      <a class="pt-ray-oge" href="#panel_lisans" data-pt-simge="tablo"><span>Kullanıcılar ve lisanslar</span></a>
+      <a class="pt-ray-oge" href="#panel_firma" data-pt-simge="pano"><span>Firmalar</span></a>
+      <a class="pt-ray-oge" href="#panel_dosya" data-pt-simge="kopya"><span>Program dosyaları</span></a>
+      <a class="pt-ray-oge" href="#panel_mfa" data-pt-simge="onay"><span>İki adımlı doğrulama</span></a>
+      <div class="pt-ray-ayrac"></div>
+      <button type="button" class="pt-ray-oge" id="tema" data-pt-simge="gunes"><span id="tema_yazi">Açık tema</span></button>
+    </div>
+  </nav>
+
+  <main class="pt-govde">
+    <header class="pt-ust">
+      <div class="pt-ust-baslik">
+        <h1 class="pt-baslik-1">Yönetim</h1>
+        <p class="pt-alt" id="kim"></p>
+      </div>
+      <div class="pt-ust-eylem">
+        <a class="pt-dugme pt-dugme-sade pt-dugme-k" href="./">Programa dön</a>
+        <button class="pt-dugme pt-dugme-k" id="cikis" type="button">Çıkış</button>
+      </div>
+    </header>
+
+    <!-- açılış: kartlar bir kez sırayla kayarak gelir (yalnız transform; cam süzgeci bozulmaz) -->
+    <div class="pt-yigin" data-pt-acilis>
+      <div class="mesaj" id="mesaj" role="status"></div>
+
+      <!-- LİSANS BAŞVURULARI (23.10.2026): kullanıcının sitedeki formu → lisans_basvurulari (supabase/12-bildirim.sql);
+           her başvuru ayrıca e-postayla gelir. Lisansı aşağıdaki tablodan verirsin. -->
+      <section class="pt-kart" id="panel_basvuru" hidden>
+        <div class="pt-kart-bas">
+          <div><h2 class="pt-baslik-2">Lisans başvuruları</h2></div>
+          <div class="pt-kart-eylem"><span class="pt-hap" id="basvuru_say"></span></div>
+        </div>
+        <div class="pt-tablo-sar">
+          <table class="pt-tablo y-basvuru">
+            <thead><tr><th>Tarih</th><th>Kullanıcı</th><th>Telefon</th><th>İstenen</th><th>Not</th><th></th></tr></thead>
+            <tbody id="basvuru_satirlar"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="pt-kart" id="panel_lisans" hidden>
+        <div class="pt-kart-bas">
+          <div><h2 class="pt-baslik-2">Kullanıcılar ve lisanslar</h2></div>
+          <div class="pt-kart-eylem"><span class="pt-hap" id="say"></span></div>
+        </div>
+        <div class="y-arac">
+          <label class="pt-ara"><span data-pt-simge="ara"></span><input id="ara" type="search" placeholder="E-posta, ad ya da firma ara" aria-label="E-posta, ad ya da firma ara" autocomplete="off"></label>
+          <select id="suz" class="pt-secim" aria-label="Durum süzgeci">
+            <option value="">Hepsi</option>
+            <option value="bekliyor">Onay bekleyen</option>
+            <option value="ok">Geçerli</option>
+            <option value="bitti">Süresi dolan</option>
+          </select>
+          <button class="pt-dugme pt-dugme-k" id="tazele" type="button" data-pt-simge="yenile">Yenile</button>
+        </div>
+        <div class="pt-tablo-sar">
+          <table class="pt-tablo">
+            <thead><tr>
+              <th>Kullanıcı</th><th>Durum</th><th>Aktif</th><th title="Demo: arayüzü kullanır, Excel / DXF / dosya indiremez">Demo</th><th title="Normal: sade sürüm · Pro: tam sürüm · Yönetici: tam sürüm + bu sayfa">Rol</th><th>Bitiş</th><th>Not</th><th>Son giriş</th><th></th>
+            </tr></thead>
+            <tbody id="satirlar"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- FİRMALAR (09.10.2026): aynı firmaya atanan kullanıcılar AHU Studio'da ORTAK santral kütüphanesini kullanır -->
+      <section class="pt-kart" id="panel_firma" hidden>
+        <div class="pt-kart-bas">
+          <div><h2 class="pt-baslik-2">Firmalar</h2><p class="pt-alt">Aynı firmaya atanan kullanıcılar AHU Studio'da ortak bir santral kütüphanesi kullanır. Kullanıcıyı firmaya yukarıdaki tablodan atarsın (Kaydet ile yazılır).</p></div>
+          <div class="pt-kart-eylem"><span class="pt-hap" id="firma_say"></span></div>
+        </div>
+        <div class="y-arac">
+          <input id="firma_yeni" class="pt-girdi" maxlength="120" placeholder="Yeni firma adı" aria-label="Yeni firma adı">
+          <button class="pt-dugme pt-dugme-k" id="firma_ekle" type="button" data-pt-simge="arti">Firma ekle</button>
+        </div>
+        <div class="pt-tablo-sar">
+          <table class="pt-tablo y-firma">
+            <thead><tr><th>Firma</th><th>Üyeler</th><th></th></tr></thead>
+            <tbody id="firma_satirlar"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="pt-kart" id="panel_dosya" hidden>
+        <div class="pt-kart-bas"><div><h2 class="pt-baslik-2">Program dosyaları</h2></div></div>
+        <div class="y-dosyalar" id="dosyalar"></div>
+      </section>
+
+      <!-- İKİ ADIMLI DOĞRULAMA (G-0014 §4.1): yönetici hesabına TOTP kaydı (taslak 05'in ön koşulu).
+           Kaynak: https://supabase.com/docs/guides/auth/auth-mfa/totp -->
+      <section class="pt-kart" id="panel_mfa" hidden>
+        <div class="pt-kart-bas">
+          <div><h2 class="pt-baslik-2">İki adımlı doğrulama</h2><p class="pt-alt">Girişte şifreden sonra telefondaki doğrulama uygulamasının (Google Authenticator, Microsoft Authenticator, Aegis) 6 haneli kodu sorulur.</p></div>
+          <div class="pt-kart-eylem"><span class="pt-hap" id="mfa_durum">denetleniyor…</span></div>
+        </div>
+        <!-- G-0014 S2: kayıtlı faktörler (ad + oluşturma tarihi); doğrulanmamış, birden çok ya da bu panelin kaydetmediği faktör varsa uyarı -->
+        <ul id="mfa_faktorler" class="pt-not y-faktorler" hidden></ul>
+        <p id="mfa_uyari" class="y-uyari" role="alert" hidden></p>
+        <button class="pt-dugme pt-dugme-k" id="mfa_baslat" type="button" hidden>Başlat</button>
+        <div id="mfa_kayit" class="pt-kutu y-mfa-kayit" hidden>
+          <p class="pt-alt">1) QR kodunu doğrulama uygulamasıyla tara. 2) Altındaki gizli anahtarı (yedek) güvenli bir yere yaz. 3) Uygulamadaki 6 haneli kodu yazıp Doğrula'ya bas.</p>
+          <img id="mfa_qr" class="y-qr" alt="İki adımlı doğrulama QR kodu" width="180" height="180">
+          <p class="pt-alt">Gizli anahtar (yedek): <code id="mfa_gizli" class="pt-kod"></code></p>
+          <div class="y-arac">
+            <input id="mfa_kod_kayit" class="pt-girdi y-kod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" placeholder="6 haneli kod" aria-label="6 haneli kod">
+            <button class="pt-dugme pt-dugme-ana pt-dugme-k" id="mfa_dogrula_kayit" type="button">Doğrula</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
 </div>
 
-<main>
-  <div class="mesaj" id="mesaj" role="status"></div>
-
-  <!-- LİSANS BAŞVURULARI (23.10.2026): kullanıcının sitedeki formu → lisans_basvurulari (supabase/12-bildirim.sql);
-       her başvuru ayrıca e-postayla gelir. Lisansı aşağıdaki tablodan verirsin. -->
-  <section class="panel" id="panel_basvuru" hidden>
-    <h2>Lisans başvuruları <span class="say" id="basvuru_say"></span></h2>
-    <div class="tablo-kap">
-      <table>
-        <thead><tr><th>Tarih</th><th>Kullanıcı</th><th>Telefon</th><th>İstenen</th><th>Not</th><th></th></tr></thead>
-        <tbody id="basvuru_satirlar"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="panel" id="panel_lisans" hidden>
-    <h2>Kullanıcılar ve lisanslar <span class="say" id="say"></span></h2>
-    <div class="arac">
-      <input id="ara" type="search" placeholder="E-posta, ad ya da firma ara">
-      <select id="suz">
-        <option value="">Hepsi</option>
-        <option value="bekliyor">Onay bekleyen</option>
-        <option value="ok">Geçerli</option>
-        <option value="bitti">Süresi dolan</option>
-      </select>
-      <button class="dugme ikincil kucuk" id="tazele" type="button">Yenile</button>
-    </div>
-    <div class="tablo-kap">
-      <table>
-        <thead><tr>
-          <th>Kullanıcı</th><th>Durum</th><th>Aktif</th><th title="Demo: arayüzü kullanır, Excel / DXF / dosya indiremez">Demo</th><th title="Normal: sade sürüm · Pro: tam sürüm · Yönetici: tam sürüm + bu sayfa">Rol</th><th>Bitiş</th><th>Not</th><th>Son giriş</th><th></th>
-        </tr></thead>
-        <tbody id="satirlar"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- FİRMALAR (09.10.2026): aynı firmaya atanan kullanıcılar AHU Studio'da ORTAK santral kütüphanesini kullanır -->
-  <section class="panel" id="panel_firma" hidden>
-    <h2>Firmalar <span class="say" id="firma_say"></span></h2>
-    <p class="ufak" style="color:var(--t-3);font-size:12.5px;margin:-4px 0 12px">Aynı firmaya atanan kullanıcılar AHU Studio'da ortak bir santral kütüphanesi kullanır. Kullanıcıyı firmaya yukarıdaki tablodan atarsın (Kaydet ile yazılır).</p>
-    <div class="arac">
-      <input id="firma_yeni" maxlength="120" placeholder="Yeni firma adı">
-      <button class="dugme kucuk" id="firma_ekle" type="button">Firma ekle</button>
-    </div>
-    <div class="tablo-kap">
-      <table>
-        <thead><tr><th>Firma</th><th>Üyeler</th><th></th></tr></thead>
-        <tbody id="firma_satirlar"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="panel" id="panel_dosya" hidden>
-    <h2>Program dosyaları</h2>
-    <div class="dosyalar" id="dosyalar"></div>
-  </section>
-
-  <!-- İKİ ADIMLI DOĞRULAMA (G-0014 §4.1): yönetici hesabına TOTP kaydı (taslak 05'in ön koşulu).
-       Kaynak: https://supabase.com/docs/guides/auth/auth-mfa/totp -->
-  <section class="panel" id="panel_mfa" hidden>
-    <h2>İki adımlı doğrulama <span class="say" id="mfa_durum">denetleniyor…</span></h2>
-    <p class="ufak" style="color:var(--t-3);font-size:12.5px;margin:-4px 0 12px">Girişte şifreden sonra telefondaki doğrulama uygulamasının (Google Authenticator, Microsoft Authenticator, Aegis) 6 haneli kodu sorulur.</p>
-    <!-- G-0014 S2: kayıtlı faktörler (ad + oluşturma tarihi); doğrulanmamış, birden çok ya da bu panelin kaydetmediği faktör varsa uyarı -->
-    <ul id="mfa_faktorler" class="ufak" hidden style="font-size:12.5px;margin:0 0 10px;padding-left:18px"></ul>
-    <p id="mfa_uyari" role="alert" hidden style="color:var(--warn);font-size:12.5px;margin:0 0 12px"></p>
-    <button class="dugme kucuk" id="mfa_baslat" type="button" hidden>Başlat</button>
-    <div id="mfa_kayit" hidden style="margin-top:12px">
-      <p class="ufak" style="font-size:12.5px;margin:0 0 8px">1) QR kodunu doğrulama uygulamasıyla tara. 2) Altındaki gizli anahtarı (yedek) güvenli bir yere yaz. 3) Uygulamadaki 6 haneli kodu yazıp Doğrula'ya bas.</p>
-      <img id="mfa_qr" alt="İki adımlı doğrulama QR kodu" width="180" height="180" style="background:#fff;padding:8px;border-radius:8px;display:block">
-      <p class="ufak" style="font-size:12.5px;margin:8px 0">Gizli anahtar (yedek): <code id="mfa_gizli" style="user-select:all;word-break:break-all"></code></p>
-      <div class="arac">
-        <input id="mfa_kod_kayit" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" placeholder="6 haneli kod" style="max-width:160px;letter-spacing:3px">
-        <button class="dugme kucuk" id="mfa_dogrula_kayit" type="button">Doğrula</button>
-      </div>
-    </div>
-  </section>
-</main>
-
 <!-- ETKİNLİK GEÇMİŞİ: kullanıcının e-postasına tıklayınca açılır (veri: supabase/10-etkinlik-kaydi.sql) -->
-<dialog id="gecmis" aria-labelledby="g_baslik">
+<dialog id="gecmis" class="pt-pencere" aria-labelledby="g_baslik">
   <div class="g-bas">
-    <div style="flex:1;min-width:0"><h3 id="g_baslik"></h3><div class="g-ozet" id="g_ozet"></div></div>
-    <button class="dugme ikincil kucuk" id="g_kapat" type="button">Kapat</button>
+    <div class="g-bas-yazi"><h3 class="pt-baslik-3" id="g_baslik"></h3><div class="g-ozet" id="g_ozet"></div></div>
+    <button class="pt-dugme pt-dugme-sade pt-dugme-k" id="g_kapat" type="button">Kapat</button>
   </div>
   <div class="g-govde" id="g_govde"></div>
 </dialog>
@@ -146,7 +158,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha256-qGftvPsCk3Cu7HIj3WGAtWC2IfvjvGTGWE+wNp0be84=" crossorigin="anonymous"></script>
 <script src="config.js?v=20261125a"></script>
 <script src="oturum-kapisi.js"></script>
-<script src="efekt.js"></script>
-<script src="yonetim.js?v=20261108a"></script>
+<!-- Point Tema: hazır zemin fotoğrafı point-tema.js'ten ÖNCE yüklenir; başlatma yonetim.js'in başında (satır içi betik yok) -->
+<script src="tema/point-tema-zemin.js?v=20261202a"></script>
+<script src="tema/point-tema.js?v=20261202a"></script>
+<script src="yonetim.js?v=20261202a"></script>
 </body>
 </html>

@@ -14,3 +14,6 @@ yeni programlar/
 
 # Arka plan kaynağı (arka-plan.js + stil.css olarak alındı)
 giris-arka-plan.html
+
+# Tasarım paketi kaynağı (tema/ altına kopyalanır) — depoya girmez (02.12.2026)
+/tasar*/

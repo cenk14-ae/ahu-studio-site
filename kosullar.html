@@ -5,17 +5,21 @@
 <!-- 24.11.2026 — Kullanım koşulları (Cenk: «13 yaş altına veli onayı … başkasının bilgilerini girip kayıt olmasını da
      engellememiz lazım»; Cenk kararı: yalnız 18 yaş ve üstü). Kayıtta zorunlu kutucukla kabul edilir; sürüm =
      index.js KOSUL_SURUM = supabase/22-kvkk-onay.sql kosul_surumu(). Metin değişirse üçü birlikte değişir. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kullanım Koşulları — ALTINAY</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="stil.css?v=20261124a">
-<link rel="stylesheet" href="yasal.css?v=20261124a">
+<!-- 02.12.2026 Point Tema (Cenk: «tasarım klasöründeki temayı tamamıyla bizim siteye uygula»); zemin fotoğrafı data: → img-src data: -->
+<link rel="stylesheet" href="tema/point-tema-yazi.css?v=20261202a">
+<link rel="stylesheet" href="tema/point-tema.css?v=20261202a">
+<link rel="stylesheet" href="yasal.css?v=20261202a">
 </head>
-<body>
-<main class="yasal">
-  <header><span class="marka">ALTINAY</span><a href="./">← Ana sayfa</a></header>
+<body class="pt">
+<div class="pt-zemin" aria-hidden="true"></div>
+<main class="yasal pt-kart">
+  <header class="yasal-ust"><span class="pt-ray-marka yasal-marka"><span class="pt-marka-isaret" aria-hidden="true"></span><span>ALTINAY</span></span>
+    <span class="yasal-eylem"><button type="button" class="pt-dugme pt-dugme-sade pt-dugme-k" data-yasal-tema data-pt-simge="gunes"><span>Açık tema</span></button><a class="pt-dugme pt-dugme-k" href="./">← Ana sayfa</a></span></header>
   <h1>Kullanım Koşulları</h1>
   <p class="surum">Sürüm 24.11.2026</p>
 
@@ -72,6 +76,8 @@
 
   <nav class="diger"><a href="kvkk.html">Aydınlatma Metni</a><a href="cerez.html">Çerez Politikası</a><a href="./">Ana sayfa</a></nav>
 </main>
-<script src="yasal.js?v=20261124a"></script>
+<script src="tema/point-tema-zemin.js?v=20261202a"></script>
+<script src="tema/point-tema.js?v=20261202a"></script>
+<script src="yasal.js?v=20261202a"></script>
 </body>
 </html>

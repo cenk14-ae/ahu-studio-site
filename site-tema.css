@@ -16,6 +16,10 @@
 /* ---- Ana sayfa ----------------------------------------------------------------------------------- */
 #ana_sayfa.pt { position: relative; z-index: 2; min-height: 100vh; min-height: 100svh; }
 .site-kartlar { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--pt-b-4); }
+/* Açılış: kartlar zemin hazır olunca süzülür (site-tema.js acilis); o ana kadar görünmez (cam bozulmasın: opacity değil) */
+[data-site-acilis="bekliyor"] > * { visibility: hidden; animation: site-acilis-yedek 0s 3s forwards; }
+/* güvenlik: tema betiği hiç çalışmazsa kartlar en geç 3 sn sonra kendiliğinden görünür */
+@keyframes site-acilis-yedek { to { visibility: visible; } }
 .site-bolum { display: flex; flex-direction: column; align-items: flex-start; gap: var(--pt-b-3); }
 .site-bolum > .site-kartlar { align-self: stretch; }
 .site-bolum-bas { font-size: var(--pt-y-xs); letter-spacing: .04em; text-transform: uppercase; }

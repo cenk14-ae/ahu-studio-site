@@ -55,6 +55,12 @@
     // Program açılırken perde vardı ve hata/uyarı çıktıysa perde kalksın (giriş ekranında perde yok)
     if (bolum !== 'bolum_lisans') perdeKaldir();
   }
+  // POINT TEMA (02.12.2026 (2)): tema betikleri defer'li (giriş ekranı beklemesin). Oturum hızlı gelirse ana sayfa betikler
+  // çalışmadan açılabilir → SiteTema yoksa sayfa ayrıştırması bitince (defer'liler DOMContentLoaded'dan önce çalışır) kurulur.
+  function siteTemaAc(el){
+    if (window.SiteTema) { SiteTema.ac(el); return; }
+    document.addEventListener('DOMContentLoaded', function(){ if (window.SiteTema) SiteTema.ac(el); }, { once: true });
+  }
   // Arka plan yalnız giriş ekranında: program ya da ana sayfa açılınca GPU'yu boşa yormasın
   function arkaPlan(acik){
     const c = $('kozmik-bg'), p = document.querySelector('.kozmik-perde');
@@ -404,7 +410,7 @@
       $('ez_eposta').textContent = oturum.user.email || 'hesabındaki';
       $('ez_kod').value = ''; ezMesaj('');
       m.hidden = false;
-      if (window.SiteTema) SiteTema.ac(m);   // 02.12.2026 Point Tema: kendi zemini
+      siteTemaAc(m);   // 02.12.2026 Point Tema: kendi zemini
     }
     perdeKaldir();
     setTimeout(() => $('ez_kod').focus(), 0);
@@ -778,7 +784,7 @@
     if (window.Kutuphane) Kutuphane.kapat();
     $('menu').hidden = true; $('ana_sayfa').hidden = true; $('giris_sahne').hidden = true; arkaPlan(false);
     $('oturum_perde').hidden = false;
-    if (window.SiteTema) SiteTema.ac($('oturum_perde'));   // 02.12.2026 Point Tema: perde kendi zeminiyle
+    siteTemaAc($('oturum_perde'));   // 02.12.2026 Point Tema: perde kendi zeminiyle
   }
   $('oturum_yeniden').addEventListener('click', () => location.reload());
   $('oturum_cikis').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); location.reload(); });
@@ -988,7 +994,7 @@
     $('ana_ray_yonetim').hidden = !d.yonetici;
     $('giris_sahne').hidden = true; arkaPlan(false);
     $('ana_sayfa').hidden = false;
-    if (window.SiteTema) SiteTema.ac($('ana_sayfa'));
+    siteTemaAc($('ana_sayfa'));
     $('ana_kim').textContent = oturum.user.email;
     perdeKaldir();
     document.title = 'ALTINAY · Ana sayfa';

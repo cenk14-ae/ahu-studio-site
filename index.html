@@ -22,8 +22,8 @@
 <!-- POINT TEMA 1.4 (02.12.2026) — giriş kartı dışındaki her şey (.pt kapsayıcıları); ayrıntı site-tema.js başı -->
 <!-- tema yazısı (Inter) burada stil.css'in @font-face'inden gelir; tema/point-tema-yazi.css yalnız yönetim/yasal sayfalarda
      (aynı adla ikinci kez tanımlanırsa giriş kartının yazısı değişiyor — 02.12.2026 denemesi) -->
-<link rel="stylesheet" href="tema/point-tema.css?v=20261202a">
-<link rel="stylesheet" href="site-tema.css?v=20261202a">
+<!-- 02.12.2026 (2): tema/point-tema.css + site-tema.css burada DEĞİL — site-tema.js sayfa çizildikten sonra ekler
+     (Cenk: «siteye giriş yavaşlamış»; giriş kartı tema stillerini kullanmaz, ilk çizim onları beklemesin) -->
 <style>
   /* 02.12.2026: #menu ve açılır pencere kuralları site-tema.css'e taşındı (Point Tema) */
   .yukleniyor{display:flex;align-items:center;gap:10px;color:var(--t-2);font-size:13px;margin-top:18px}
@@ -306,6 +306,8 @@
         <a class="pt-ray-oge" href="./" aria-current="page" data-pt-simge="pano"><span id="ana_ray_programlar">Programlar</span></a>
         <a class="pt-ray-oge" href="yonetim.html" id="ana_ray_yonetim" data-pt-simge="tablo"><span>Yönetim</span></a>
         <div class="pt-ray-ayrac"></div>
+        <button type="button" class="pt-ray-oge" data-site-zemin-dugme data-pt-simge="gorsel"><span>Zemin görseli</span></button>
+        <button type="button" class="pt-ray-oge" data-site-cam-dugme data-pt-simge="cam"><span>Saydam cam</span></button>
         <button type="button" class="pt-ray-oge" data-site-tema-dugme data-pt-simge="gunes"><span>Açık tema</span></button>
         <button type="button" class="pt-ray-oge" id="ana_sifre" data-pt-simge="ayar"><span>Şifre değiştir</span></button>
         <button type="button" class="pt-ray-oge" id="ana_cikis" data-pt-simge="ileri"><span>Çıkış</span></button>
@@ -324,10 +326,10 @@
           <button type="button" class="pt-dugme pt-dugme-k sira-dugme" id="sira_dugme" hidden>Düzenle</button>
         </div>
       </header>
-      <div class="kartlar site-kartlar" id="ana_programlar" data-pt-acilis></div>
+      <div class="kartlar site-kartlar" id="ana_programlar" data-site-acilis="bekliyor"></div>
       <section class="site-bolum" id="ana_yonetim_bolum" aria-labelledby="ana_yonetim_baslik">
         <h2 class="pt-hap pt-hap-cam site-bolum-bas" id="ana_yonetim_baslik">Yönetim</h2>
-        <div class="kartlar site-kartlar" data-pt-acilis>
+        <div class="kartlar site-kartlar" data-site-acilis="bekliyor">
           <a class="pkart pt-kart" href="yonetim.html">
             <span class="pkart-ikon yonetim"></span>
             <b>Yönetim ve ayarlar</b>
@@ -370,8 +372,10 @@
      (/dist/umd/supabase.js «hash») ve indirilen dosyanın SHA-256'sı, 07.11.2026'da ikisi de doğrulandı. Sürüm yükseltilirse özet de değişmeli. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha256-qGftvPsCk3Cu7HIj3WGAtWC2IfvjvGTGWE+wNp0be84=" crossorigin="anonymous"></script>
 <script src="config.js?v=20261125a"></script>
-<script src="tema/point-tema.js?v=20261202a"></script>
-<script src="site-tema.js?v=20261202a"></script>
+<!-- 02.12.2026 (2): defer — giriş ekranı tema betiklerini beklemeden çizilsin; index.js SiteTema'yı yalnız oturum/lisans
+     yanıtından SONRA (ağ beklemesi) kullanır, o ana kadar ertelenen betikler çalışmış olur (window.SiteTema denetimli) -->
+<script src="tema/point-tema.js?v=20261202a" defer></script>
+<script src="site-tema.js?v=20261202d" defer></script>
 <script src="oturum-kapisi.js"></script>
 <script src="ikonlar.js?v=20261125a"></script>
 <script src="arka-plan.js"></script>
@@ -383,7 +387,7 @@
 <script src="qr-kod.js?v=20261112a"></script>
 <script src="qr-giris.js?v=20261112a"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-<script src="index.js?v=20261202a"></script>
+<script src="index.js?v=20261202b"></script>
 <script src="cerez-bildirimi.js?v=20261124a"></script>
 <script src="index-tanitim.js?v=20261108a"></script>
 </body>

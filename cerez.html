@@ -19,7 +19,7 @@
 <div class="pt-zemin" aria-hidden="true"></div>
 <main class="yasal pt-kart">
   <header class="yasal-ust"><span class="pt-ray-marka yasal-marka"><span class="pt-marka-isaret" aria-hidden="true"></span><span>ALTINAY</span></span>
-    <span class="yasal-eylem"><button type="button" class="pt-dugme pt-dugme-sade pt-dugme-k" data-yasal-tema data-pt-simge="gunes"><span>Açık tema</span></button><a class="pt-dugme pt-dugme-k" href="./">← Ana sayfa</a></span></header>
+    <span class="yasal-eylem"><button type="button" class="pt-dugme pt-dugme-sade pt-dugme-k" data-site-cam-dugme data-pt-simge="cam"><span>Saydam cam</span></button><button type="button" class="pt-dugme pt-dugme-sade pt-dugme-k" data-yasal-tema data-pt-simge="gunes"><span>Açık tema</span></button><a class="pt-dugme pt-dugme-k" href="./">← Ana sayfa</a></span></header>
   <h1>Çerez Politikası</h1>
   <p class="surum">Sürüm 24.11.2026</p>
 
@@ -35,7 +35,8 @@
     <tr><td><code>sb-…-auth-token</code></td><td>Yerel depolama</td><td>Giriş yaptığınız oturumun anahtarı</td><td>Çıkış yapınca silinir</td></tr>
     <tr><td><code>ahu_kart_sirasi</code>, <code>ahu_kart_favori</code>, <code>ahu_kart_hepsi</code>, <code>kut_son</code></td><td>Yerel depolama</td><td>Ana sayfadaki kart sıranız, favorileriniz ve son kullanılan kütüphane görünümü</td><td>Siz silene kadar</td></tr>
     <tr><td>Program verileri</td><td>Yerel depolama / IndexedDB</td><td>Programlarda girdiğiniz proje verileri (hesabınıza ayrı tutulur)</td><td>Siz silene kadar</td></tr>
-    <tr><td><code>pt-tema</code></td><td>Yerel depolama</td><td>Açık / koyu görünüm tercihiniz (yalnız tema düğmesine bastığınızda yazılır)</td><td>Siz silene kadar</td></tr>
+    <tr><td><code>pt-tema</code>, <code>pt-cam</code></td><td>Yerel depolama</td><td>Açık / koyu tema ve saydam / buzlu cam görünüm tercihiniz (yalnız ilgili düğmeye bastığınızda yazılır)</td><td>Siz silene kadar</td></tr>
+    <tr><td><code>pt-zemin-gorsel</code></td><td>Oturum depolaması (sekme)</td><td>«Zemin görseli» ile kendi seçtiğiniz arka plan fotoğrafı; yalnız açık sekmede tutulur, sunucuya gönderilmez</td><td>Sekme kapanınca, Çıkış'ta ya da «Hazır zemine dön» ile silinir</td></tr>
     <tr><td><code>ahu_cerez_bilgi</code></td><td>Yerel depolama</td><td>Bu bilgilendirme bandını kapattığınızın hatırlanması</td><td>Siz silene kadar</td></tr>
     <tr><td>Cloudflare Turnstile</td><td>Üçüncü taraf (challenges.cloudflare.com)</td><td>Kayıt, giriş ve şifre sıfırlama formlarını robotlara karşı korur</td><td>Cloudflare'in belirlediği kısa süre</td></tr>
   </table></div>
@@ -52,6 +53,7 @@
 </main>
 <script src="tema/point-tema-zemin.js?v=20261202a"></script>
 <script src="tema/point-tema.js?v=20261202a"></script>
+<script src="site-tema.js?v=20261202d"></script>
 <script src="yasal.js?v=20261202a"></script>
 </body>
 </html>

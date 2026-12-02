@@ -1,0 +1,2 @@
+# harici/ dosyaları programlarda sha384 integrity ile bağlı: satır sonu dönüşümü OLMASIN (tek bayt değişirse açılmaz) — 02.12.2026
+harici/** -text

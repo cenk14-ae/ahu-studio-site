@@ -1037,6 +1037,7 @@
   --pt-hale: 0 0 1px rgba(255, 255, 255, .95), 0 0 3px rgba(255, 255, 255, .8), 0 1px 7px rgba(255, 255, 255, .5); }
 .pt-mercek-koyu[data-pt-gl] { --pt-murekkep-2: #c7d2dc; --pt-murekkep-3: #c7d2dc;
   --pt-hale: 0 0 1px rgba(4, 10, 19, .9), 0 0 3px rgba(4, 10, 19, .7), 0 1px 7px rgba(4, 10, 19, .45); }
+:root[data-pt-cam="saydam"], :root[data-pt-tema="acik"][data-pt-cam="saydam"] { --pt-murekkep-3: var(--pt-murekkep-2); } /* saydam kipte üçüncül = ikincil (özgün tasarım kuralı; açık tema kuralı bunu eziyordu — kontrolcü 03.12) */
 .pt-deger, .pt-degerkart-sayi { font-weight: 400; }
 .pt { text-rendering: optimizeLegibility; }
 @media print { :root, :root[data-pt-tema="acik"], :root[data-pt-cam="saydam"], :root[data-pt-tema="acik"][data-pt-cam="saydam"] { --pt-cam: #fff; --pt-sivi: #fff; --pt-murekkep-2: #2b3640; --pt-murekkep-3: #4a5661; } }

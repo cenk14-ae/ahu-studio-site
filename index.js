@@ -1018,6 +1018,9 @@
     // Kartın TAMAMI tıklanır (Cenk: «aç tuşu istemiyorum, kutunun herhangi bir yerine tıklayınca açılsın»).
     // Kart bir <a> — orta tık / Ctrl+tık yeni sekmede açar, klavyeyle Enter çalışır.
     // Birden çok sürümü olan programda (AHU, yalnız yönetici) kart varsayılanı açar; öteki sürüm köşede küçük bağlantı.
+    // 03.12.2026 Cenk: «kartların sırası varsayılanda alfabetik olsun» — varsayılan (ve Sıfırla) sıra program adına göre
+    // Türkçe alfabetik; kullanıcının elle kaydettiği sıra (kart_sirasi) yine önce gelir, sırada olmayan yeni program alfabetik sona.
+    izinli = izinli.slice().sort((x, y) => x.ad.localeCompare(y.ad, 'tr', { sensitivity: 'base' }));
     ANA = { oturum, d, izinli };
     SIRA.oturum = oturum; SIRA.varsayilan = izinli.map(p => p.id);
     izinli = siraUygula(izinli, siraOku(oturum));

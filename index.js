@@ -1023,18 +1023,46 @@
     izinli = izinli.slice().sort((x, y) => x.ad.localeCompare(y.ad, 'tr', { sensitivity: 'base' }));
     ANA = { oturum, d, izinli };
     SIRA.oturum = oturum; SIRA.varsayilan = izinli.map(p => p.id);
-    izinli = siraUygula(izinli, siraOku(oturum));
     $('sira_dugme').hidden = izinli.length < 2;
-    $('ana_programlar').innerHTML = izinli.map(p => {
-      const surumler = d.yonetici ? Object.keys(p.dosyalar) : [Object.keys(p.dosyalar)[0]];
-      const href = '?ac=' + encodeURIComponent(p.id) + (surumler.length > 1 ? '&surum=' + surumler[0] : '');
-      const diger = surumler.slice(1).map(s => '<span class="pkart-surum" role="link" tabindex="0" data-href="?ac=' + encodeURIComponent(p.id) + '&surum=' + s + '">' +
-        (s === 'sade' ? 'sade sürüm' : kac(s)) + ' →</span>').join('');
-      return '<a class="pkart pkart-tik pt-kart" data-id="' + kac(p.id) + '" href="' + href + '">' + diger +
-        '<span class="pkart-yildiz" role="button" tabindex="-1" aria-pressed="false" title="Favorilere ekle / çıkar">☆</span>' + ikonHtml(p) + '<b>' + kac(p.ad) + '</b>' +
-        '<span class="ufak">' + kac(p.aciklama || '') + '</span></a>';
-    }).join('');
     FAV.liste = favOku(oturum);
+    GRUP.liste = grupOku(oturum);
+    kartlariCiz();
+  }
+  // Kart HTML'i (program) — ana sayfada ve grup penceresinde aynı
+  const kacH = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function programKartHtml(p, d, grupta){
+    const surumler = d.yonetici ? Object.keys(p.dosyalar) : [Object.keys(p.dosyalar)[0]];
+    const href = '?ac=' + encodeURIComponent(p.id) + (surumler.length > 1 ? '&surum=' + surumler[0] : '');
+    const diger = surumler.slice(1).map(s => '<span class="pkart-surum" role="link" tabindex="0" data-href="?ac=' + encodeURIComponent(p.id) + '&surum=' + s + '">' +
+      (s === 'sade' ? 'sade sürüm' : kacH(s)) + ' →</span>').join('');
+    return '<a class="pkart pkart-tik pt-kart" data-id="' + kacH(p.id) + '" href="' + href + '">' + diger +
+      (grupta ? '<button type="button" class="grup-cikar" data-cikar="' + kacH(p.id) + '" title="Gruptan çıkar" aria-label="' + kacH(p.ad) + ': gruptan çıkar">−</button>' : '') +
+      (function () { const f = FAV.liste.indexOf(p.id) >= 0; return '<span class="pkart-yildiz" role="button" tabindex="-1" aria-pressed="' + f + '" title="Favorilere ekle / çıkar">' + (f ? '★' : '☆') + '</span>'; })() +
+      ikonHtml(p) + '<b>' + kacH(p.ad) + '</b><span class="ufak">' + kacH(p.aciklama || '') + '</span></a>';
+  }
+  // Grup kartı (klasör): içindeki programların küçük simgeleri (en çok 9, 3 × 3) + grup adı + program sayısı
+  function grupKartHtml(o){
+    return '<a class="pkart pt-kart pgrup" data-id="' + kacH(o.id) + '" href="#" role="button" aria-haspopup="dialog" title="' + kacH(o.g.ad) + ' grubunu aç">' +
+      '<span class="pgrup-izgara" aria-hidden="true">' + o.uyeler.slice(0, 9).map(p => '<span class="pgrup-mini">' + ikonSvg(p) + '</span>').join('') + '</span>' +
+      '<b>' + kacH(o.g.ad) + '</b><span class="ufak">' + o.uyeler.length + ' program</span></a>';
+  }
+  // Ana sayfa öğeleri: grupta olmayan programlar + gruplar (en az 2 izinli üyesi olan). Sıra: kart_sirasi (grup kimlikleri dahil);
+  // sırada olmayan grup ilk üyesinin yerinde durur.
+  function ogeler(){
+    const izin = new Map(ANA.izinli.map(p => [p.id, p])), sira = siraOku(SIRA.oturum) || [];
+    const sirali = siraUygula(ANA.izinli, sira), gorulen = new Set(), uyeGrup = new Map();
+    GRUP.liste.forEach(g => {
+      const uyeler = (g.kartlar || []).filter(id => izin.has(id) && !gorulen.has(id)).map(id => izin.get(id));
+      if (uyeler.length >= 2) { const o = { tur: 'g', id: g.id, g, uyeler }; uyeler.forEach(p => { gorulen.add(p.id); uyeGrup.set(p.id, o); }); }
+    });
+    const liste = [], eklendi = new Set();
+    sirali.forEach(p => { const o = uyeGrup.get(p.id); if (!o) liste.push({ tur: 'p', id: p.id, p }); else if (!eklendi.has(o.id)) { eklendi.add(o.id); liste.push(o); } });
+    const s2 = sira.slice();
+    liste.forEach(o => { if (o.tur === 'g' && s2.indexOf(o.id) < 0) { const i = Math.min.apply(null, o.uyeler.map(p => { const j = s2.indexOf(p.id); return j < 0 ? 1e6 : j; })); if (i < 1e6) s2.splice(i, 0, o.id); } });
+    return s2.length ? siraUygula(liste, s2) : liste;
+  }
+  function kartlariCiz(){
+    $('ana_programlar').innerHTML = ogeler().map(o => o.tur === 'g' ? grupKartHtml(o) : programKartHtml(o.p, ANA.d)).join('');
     favCiz();
   }
   // Karttan program açma: sayfa yenilenmez (oturum ve lisans zaten denetlendi); adres ?ac=… olur ki yenileyince /
@@ -1121,6 +1149,8 @@
     if (e.defaultPrevented || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     if ($('ana_programlar').classList.contains('duzen')) return;
     if (e.target.closest && e.target.closest('.pkart-yildiz')) return;
+    const gk = e.target.closest && e.target.closest('a.pgrup');
+    if (gk) { e.preventDefault(); e.stopPropagation(); grupAc(gk.dataset.id); return; }
     const s = e.target.closest && e.target.closest('.pkart-surum');
     const k = !s && e.target.closest && e.target.closest('a.pkart-tik[href]');
     if (!s && !k) return;
@@ -1128,6 +1158,8 @@
     karttanAc(s ? s.dataset.href : k.getAttribute('href'));
   });
   $('ana_programlar').addEventListener('keydown', e => {
+    const gk = e.key === ' ' && !$('ana_programlar').classList.contains('duzen') && e.target.closest && e.target.closest('a.pgrup');
+    if (gk) { e.preventDefault(); grupAc(gk.dataset.id); return; }
     const s = e.target.closest && e.target.closest('.pkart-surum');
     if (s && e.key === 'Enter' && !$('ana_programlar').classList.contains('duzen')) { e.preventDefault(); e.stopPropagation(); karttanAc(s.dataset.href); }
   });
@@ -1151,11 +1183,16 @@
   }
   const kartlar = () => Array.from($('ana_programlar').querySelectorAll('.pkart[data-id]'));
   const siraSimdi = () => kartlar().map(k => k.dataset.id);
-  function siraKaydet(){
-    const ids = siraSimdi();
+  function metaYaz(alan, deger){   // hesabın user_metadata'sı: bellekteki oturum da güncellenir (yeniden çizim eskiyi okumasın)
+    const u = SIRA.oturum && SIRA.oturum.user; if (u) { u.user_metadata = Object.assign({}, u.user_metadata || {}); u.user_metadata[alan] = deger; }
+    const o = {}; o[alan] = deger;
+    sb.auth.updateUser({ data: o }).then(function(){}, function(){});
+  }
+  function siraKaydet(liste){
+    const ids = liste || siraSimdi();
     const varsayilanmi = ids.join() === SIRA.varsayilan.join();
     try { if (varsayilanmi) localStorage.removeItem(siraAnahtar()); else localStorage.setItem(siraAnahtar(), JSON.stringify(ids)); } catch (e) {}
-    sb.auth.updateUser({ data: { kart_sirasi: varsayilanmi ? null : ids } }).then(function(){}, function(){});
+    metaYaz('kart_sirasi', varsayilanmi ? null : ids);
   }
   // Diğer kartlar yeni yerlerine kayarak geçer (FLIP): önce eski konumu ölç, DOM'u değiştir, farkı geri sar ve bırak.
   function kaydir(degistir, haric){
@@ -1182,6 +1219,94 @@
   }
   $('sira_dugme').addEventListener('click', () => duzenModu(!$('ana_programlar').classList.contains('duzen')));
 
+  // GRUPLAR — 03.12.2026, Cenk: «kartları da gruplandırabileyim aynı iphone uygulamalarınınki gibi küçük simgeleri gözüksin grup
+  // klasöründe ve adı olsun». Grup = { id: 'g…', ad, kartlar: [program kimlikleri] }; hesabın user_metadata'sında (kart_gruplar,
+  // sıra ve favoriler gibi her cihazda aynı) + localStorage önbellek. Ana sayfada klasör kartı; tıklayınca pencere (ad, kartlar;
+  // Düzenle'de ad değişir, − ile gruptan çıkar). Tek üye kalınca grup dağılır, kart grubun yerine geçer.
+  const GRUP = { liste: [] };
+  const grupAnahtar = () => 'ahu_kart_gruplar:' + SIRA.oturum.user.id;
+  function grupOku(oturum){
+    const temiz = L => (Array.isArray(L) ? L : []).filter(g => g && typeof g.id === 'string' && Array.isArray(g.kartlar)).map(g => ({ id: g.id, ad: String(g.ad || 'Grup').slice(0, 40), kartlar: g.kartlar.filter(x => typeof x === 'string') }));
+    const m = oturum.user.user_metadata && oturum.user.user_metadata.kart_gruplar;
+    if (Array.isArray(m)) return temiz(m);
+    try { const s = JSON.parse(localStorage.getItem('ahu_kart_gruplar:' + oturum.user.id)); if (Array.isArray(s)) return temiz(s); } catch (e) {}
+    return [];
+  }
+  function grupKaydet(){
+    GRUP.liste = GRUP.liste.filter(g => g.kartlar.length >= 2);
+    const L = GRUP.liste.length ? GRUP.liste : null;
+    try { if (L) localStorage.setItem(grupAnahtar(), JSON.stringify(L)); else localStorage.removeItem(grupAnahtar()); } catch (e) {}
+    metaYaz('kart_gruplar', L);
+  }
+  const grupBul = id => GRUP.liste.find(g => g.id === id) || null;
+  // Taşınan program kartı k hedefe (program ya da grup) bırakıldı
+  function grupBirlestir(k, hedef){
+    const kid = k.dataset.id, hid = hedef.dataset.id;
+    let g = grupBul(hid), yeni = false;
+    if (g) { if (g.kartlar.indexOf(kid) < 0) g.kartlar.push(kid); }
+    else { g = { id: 'g' + Date.now().toString(36), ad: 'Yeni grup', kartlar: [hid, kid] }; GRUP.liste.push(g); yeni = true; }
+    const ids = siraSimdi().filter(x => x !== kid).map(x => x === hid ? g.id : x);
+    grupKaydet(); siraKaydet(ids); kartlariCiz();
+    if (yeni) grupAc(g.id, true);
+  }
+  function grupCikar(gid, pid){
+    const g = grupBul(gid); if (!g) return;
+    g.kartlar = g.kartlar.filter(x => x !== pid);
+    const izin = new Set(ANA.izinli.map(p => p.id)), kalan = g.kartlar.filter(x => izin.has(x));
+    let ids = siraSimdi();
+    const i = ids.indexOf(gid);
+    if (kalan.length < 2) { GRUP.liste = GRUP.liste.filter(x => x !== g); ids.splice(i < 0 ? ids.length : i, i < 0 ? 0 : 1, ...kalan, pid); }   // grup dağılır
+    else ids.splice(i < 0 ? ids.length : i + 1, 0, pid);                                                                       // kart grubun arkasına
+    ids = ids.filter((x, j) => ids.indexOf(x) === j);
+    grupKaydet(); siraKaydet(ids); kartlariCiz();
+    if (kalan.length >= 2) grupAc(gid); else grupKapat();
+  }
+  function grupKapat(){
+    const p = $('grup_pencere'); if (!p || p.hidden) return;
+    p.hidden = true; p.innerHTML = '';
+    const odak = GRUP.odak; GRUP.odak = null;
+    const k = odak && document.querySelector('#ana_programlar .pkart[data-id="' + (window.CSS && CSS.escape ? CSS.escape(odak) : odak) + '"]'); if (k) k.focus();
+  }
+  function grupAc(gid, adOdak){
+    const g = grupBul(gid); if (!g || !ANA) return;
+    const izin = new Map(ANA.izinli.map(p => [p.id, p])), uyeler = g.kartlar.map(id => izin.get(id)).filter(Boolean);
+    const duzen = $('ana_programlar').classList.contains('duzen');
+    let p = $('grup_pencere');
+    if (!p) {
+      p = document.createElement('div'); p.id = 'grup_pencere'; p.className = 'grup-perde'; p.hidden = true;
+      p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', 'Grup');
+      ($('ana_programlar').closest('.pt') || document.body).appendChild(p);
+      p.addEventListener('click', e => {
+        if (e.target === p) { grupKapat(); return; }
+        if (e.target.closest('.grup-kapat')) { grupKapat(); return; }
+        const c = e.target.closest('.grup-cikar'); if (c) { e.preventDefault(); e.stopPropagation(); grupCikar(p.dataset.gid, c.dataset.cikar); return; }
+        const y = e.target.closest('.pkart-yildiz'); if (y) { e.preventDefault(); e.stopPropagation(); const kk = y.closest('.pkart[data-id]'); favDegistir(kk); const f = FAV.liste.indexOf(kk.dataset.id) >= 0; y.textContent = f ? '★' : '☆'; y.setAttribute('aria-pressed', f ? 'true' : 'false'); kk.classList.toggle('favori', f); return; }
+        if (e.defaultPrevented || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        if (p.classList.contains('duzen')) { e.preventDefault(); return; }   // düzen kipinde kart açılmaz
+        const s = e.target.closest('.pkart-surum'), k = !s && e.target.closest('a.pkart-tik[href]');
+        if (!s && !k) return;
+        e.preventDefault(); grupKapat(); karttanAc(s ? s.dataset.href : k.getAttribute('href'));
+      });
+      document.addEventListener('keydown', e => { const pp = $('grup_pencere'); if (e.key === 'Escape' && pp && !pp.hidden) { e.stopPropagation(); grupKapat(); } });
+      p.addEventListener('change', e => {
+        if (!e.target.classList.contains('grup-ad')) return;
+        const gg = grupBul(p.dataset.gid), ad = e.target.value.trim().slice(0, 40);
+        if (gg && ad) { gg.ad = ad; grupKaydet(); kartlariCiz(); } else if (gg) e.target.value = gg.ad;
+      });
+      p.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('grup-ad')) e.target.blur(); });
+    }
+    GRUP.odak = gid;
+    p.dataset.gid = gid; p.classList.toggle('duzen', duzen);
+    p.innerHTML = '<div class="grup-kutu pt-kart">' +
+      '<div class="grup-ust"><input class="grup-ad" type="text" maxlength="40" aria-label="Grup adı" value="' + kacH(g.ad) + '"' + (duzen ? '' : ' readonly') + '>' +
+      '<button type="button" class="pt-dugme pt-dugme-sade pt-dugme-k grup-kapat" aria-label="Kapat">✕</button></div>' +
+      '<div class="kartlar site-kartlar grup-kartlar">' + uyeler.map(x => programKartHtml(x, ANA.d, true)).join('') + '</div>' +
+      '<p class="ufak grup-ipucu">' + (duzen ? 'Adı değiştirmek için yazın · − ile kartı gruptan çıkarın.' : 'Adı değiştirmek ve kart çıkarmak için ana sayfada «Düzenle».') + '</p></div>';
+    p.hidden = false;
+    const ad = p.querySelector('.grup-ad');
+    if (adOdak && duzen) { ad.focus(); ad.select(); } else { const k1 = p.querySelector('.grup-kapat'); if (k1) k1.focus(); }
+  }
+
   // FAVORİLER — 20.11.2026, Cenk: «sitedeki kartların hepsini görmeme gerek yok, bana özel favoriler özelliği ekle,
   // hepsini birden görmeyebileyim, ben sitede favorilerimi seçerim». Var olan düzen kipine eklendi: «Düzenle»de her
   // kartın köşesinde ☆; seçilenler favori. Normal görünümde favori varsa yalnız onlar görünür, «Tümü (N)» ile hepsi.
@@ -1199,21 +1324,23 @@
   function favKaydet(){
     const L = FAV.liste.length ? FAV.liste : null;
     try { if (L) localStorage.setItem(favAnahtar(), JSON.stringify(L)); else localStorage.removeItem(favAnahtar()); } catch (e) {}
-    sb.auth.updateUser({ data: { kart_favori: L } }).then(function(){}, function(){});
+    metaYaz('kart_favori', L);
   }
   function favCiz(){
     const duzen = $('ana_programlar').classList.contains('duzen'), K = kartlar();
-    const favSay = K.filter(k => FAV.liste.indexOf(k.dataset.id) >= 0).length;
+    const izinIds = new Set(ANA ? ANA.izinli.map(p => p.id) : K.map(k => k.dataset.id));
+    const favSay = FAV.liste.filter(id => izinIds.has(id)).length;
     const suz = favSay > 0 && !FAV.hepsi && !duzen;
     K.forEach(k => {
-      const f = FAV.liste.indexOf(k.dataset.id) >= 0, y = k.querySelector('.pkart-yildiz');
+      const g = k.classList.contains('pgrup') && grupBul(k.dataset.id);
+      const f = g ? g.kartlar.some(id => FAV.liste.indexOf(id) >= 0) : FAV.liste.indexOf(k.dataset.id) >= 0, y = k.querySelector('.pkart-yildiz');
       k.classList.toggle('favori', f);
       k.classList.toggle('fav-gizli', suz && !f);
       if (y) { y.textContent = f ? '★' : '☆'; y.setAttribute('aria-pressed', f ? 'true' : 'false'); }
     });
     const d = $('fav_dugme');
     d.hidden = duzen || !favSay;
-    d.textContent = FAV.hepsi ? '★ Yalnız favoriler' : 'Tümü (' + K.length + ')';
+    d.textContent = FAV.hepsi ? '★ Yalnız favoriler' : 'Tümü (' + izinIds.size + ')';
     $('ana_programlar_baslik').textContent = suz ? 'Favorilerim' : 'Programlar';
   }
   function favDegistir(k){
@@ -1229,7 +1356,9 @@
   $('sira_sifirla').addEventListener('click', () => {
     const kap = $('ana_programlar');
     const bul = new Map(kartlar().map(k => [k.dataset.id, k]));
-    kaydir(() => SIRA.varsayilan.forEach(id => { if (bul.has(id)) kap.appendChild(bul.get(id)); }));
+    const ids = [];
+    SIRA.varsayilan.forEach(id => { const g = GRUP.liste.find(x => bul.has(x.id) && x.kartlar.indexOf(id) >= 0), x = g ? g.id : id; if (ids.indexOf(x) < 0) ids.push(x); });
+    kaydir(() => ids.forEach(id => { if (bul.has(id)) kap.appendChild(bul.get(id)); }));
     siraKaydet();
   });
   // Düzen kipinde kart açılmaz (öteki sürüm bağlantısı da)
@@ -1254,7 +1383,8 @@
     if (!k || e.button > 0 || e.target.closest('.pkart-yildiz')) return;   // yıldıza basmak sürükleme başlatmaz
     e.preventDefault();
     const y = yuva(k);
-    tut = { k, px: e.clientX, py: e.clientY, dx: e.clientX - y.x, dy: e.clientY - y.y, ilk: siraSimdi().join(), kilit: 0,
+    tut = { k, px: e.clientX, py: e.clientY, x0: e.clientX, y0: e.clientY, dx: e.clientX - y.x, dy: e.clientY - y.y, ilk: siraSimdi().join(), kilit: 0,
+            ustte: null, merkezde: false, t0: 0, hedef: null,
             enAlt: document.documentElement.scrollHeight - innerHeight };   // taşınan kart sayfayı uzatmasın: en fazla ilk boy kadar kay
     k.setPointerCapture(e.pointerId);
     k.classList.add('tasiniyor');
@@ -1271,29 +1401,43 @@
     const kenar = Math.min(90, innerHeight * 0.15);
     if (py < kenar) scrollBy(0, -Math.ceil((kenar - py) / kenar * 16));
     else if (py > innerHeight - kenar && scrollY < tut.enAlt) scrollTo(0, Math.min(tut.enAlt, scrollY + Math.ceil((py - innerHeight + kenar) / kenar * 16)));
-    if (performance.now() > tut.kilit) {
-      const h = kartlar().find(c => {
+    // 03.12.2026 GRUPLAR (Cenk: «kartları da gruplandırabileyim aynı iphone uygulamalarınınki gibi küçük simgeleri gözüksin grup
+    // klasöründe ve adı olsun»): kart başka bir kartın ORTASINDA 0,45 sn bekletilirse hedef vurgulanır, bırakınca grup olur (hedef
+    // grupsa ona katılır); kenar bölgesinde kısa (0,12 sn) bekleyince eskisi gibi yer değiştirir. Grup kartı sürüklenince yalnız yer değişir.
+    const simdi = performance.now();
+    if (simdi > tut.kilit) {
+      let h = null, merkez = false;
+      kartlar().some(c => {
         if (c === k) return false;
-        const s = yuva(c), mx = s.w * 0.2, my = s.h * 0.2;
-        return px > s.x + mx && px < s.x + s.w - mx && py > s.y + my && py < s.y + s.h - my;
+        const s = yuva(c);
+        if (!(px > s.x + s.w * 0.1 && px < s.x + s.w * 0.9 && py > s.y + s.h * 0.1 && py < s.y + s.h * 0.9)) return false;
+        h = c; merkez = !k.classList.contains('pgrup') && px > s.x + s.w * 0.3 && px < s.x + s.w * 0.7 && py > s.y + s.h * 0.25 && py < s.y + s.h * 0.75;
+        return true;
       });
-      if (h) {
+      if (h !== tut.ustte || merkez !== tut.merkezde) { tut.ustte = h; tut.merkezde = merkez; tut.t0 = simdi; }
+      const hedef = h && merkez && simdi - tut.t0 >= 450 ? h : null;
+      if (hedef !== tut.hedef) { if (tut.hedef) tut.hedef.classList.remove('birlesme'); if (hedef) hedef.classList.add('birlesme'); tut.hedef = hedef; }
+      if (h && !merkez && simdi - tut.t0 >= 120) {
         const liste = kartlar();
         kaydir(() => kap.insertBefore(k, liste.indexOf(h) < liste.indexOf(k) ? h : h.nextSibling), k);
-        tut.kilit = performance.now() + 150;
+        tut.kilit = simdi + 150; tut.ustte = null;
       }
     }
     const s = yuva(k);
     k.style.transform = 'translate(' + (px - tut.dx - s.x) + 'px,' + (py - tut.dy - s.y) + 'px)';
     requestAnimationFrame(surukleAdim);
   }
-  function birak(){
+  function birak(e){
     if (!tut) return;
-    const k = tut.k, degisti = siraSimdi().join() !== tut.ilk;
+    const iptal = e && e.type === 'pointercancel';   // tarayıcı hareketi iptal etti: grup kurma / açma yok
+    if (iptal && tut.hedef) { tut.hedef.classList.remove('birlesme'); tut.hedef = null; }
+    const k = tut.k, degisti = siraSimdi().join() !== tut.ilk, hedef = tut.hedef, kipirdi = iptal || Math.hypot(tut.px - tut.x0, tut.py - tut.y0) > 6;
     tut = null;
     k.classList.remove('tasiniyor');
+    if (hedef) { hedef.classList.remove('birlesme'); k.style.transform = ''; grupBirlestir(k, hedef); return; }
     k.style.transition = 'transform .2s cubic-bezier(.16,1,.3,1)'; k.style.transform = '';
     setTimeout(() => { k.style.transition = ''; }, 250);
+    if (!degisti && !kipirdi && k.classList.contains('pgrup')) { grupAc(k.dataset.id); return; }   // düzen kipinde dokunma: grubu aç
     if (degisti) siraKaydet();
   }
   $('ana_programlar').addEventListener('dragstart', e => { if ($('ana_programlar').classList.contains('duzen')) e.preventDefault(); });
@@ -1306,6 +1450,7 @@
     const k = e.target.closest('.pkart[data-id]');
     if (!k) return;
     const geri = e.key === 'ArrowLeft' || e.key === 'ArrowUp', ileri = e.key === 'ArrowRight' || e.key === 'ArrowDown';
+    if ((e.key === 'Enter' || e.key === ' ') && k.classList.contains('pgrup')) { e.preventDefault(); grupAc(k.dataset.id); return; }
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); favDegistir(k); k.focus(); return; }   // düzen kipinde Enter/Boşluk: favori
     if (!geri && !ileri) return;
     e.preventDefault();

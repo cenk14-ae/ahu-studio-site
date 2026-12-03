@@ -1068,15 +1068,22 @@
   // 03.12.2026: telefonda «Menü» düğmesi programın kendi alt çubuğunun (sabit/yapışkan alt gezinme) üstüne binmesin —
   // çerçevenin sağ alt köşesindeki öğeden yukarı doğru sabit/yapışkan kapsayıcı aranır, yüksekliği kadar düğme kaldırılır.
   function menuKonumu(){
+    // 03.12.2026: iç içe aynı kökenli çerçevelere de iner (AHU Studio: kabuk → f0 3B ekranının alt durum çubuğu)
     const m = $('menu'), f = $('uygulama'); let pay = 0;
     try {
       if (window.innerWidth <= 760 && !f.hidden) {
-        const d = f.contentDocument, w = f.contentWindow, W = w.innerWidth, H = w.innerHeight;
-        for (const x of [W - 40, W / 2, 40]) {
-          let e = d.elementFromPoint(x, H - 12);
-          for (; e && e !== d.body && e !== d.documentElement; e = e.parentElement) {
-            const p = w.getComputedStyle(e).position;
-            if (p === 'fixed' || p === 'sticky') { const r = e.getBoundingClientRect(); if (r.bottom >= H - 2 && r.height < H * 0.4) pay = Math.max(pay, H - r.top); break; }
+        const ust = f.getBoundingClientRect(), H = window.innerHeight;
+        for (const ox of [ust.width - 40, ust.width / 2, 40]) {
+          let w = f.contentWindow, x = ox, y = ust.height - 12, dx = ust.left, dy = ust.top;
+          for (let derin = 0; derin < 4 && w; derin++) {
+            const d = w.document; let e = d.elementFromPoint(x, y), sonraki = null;
+            for (; e && e !== d.body && e !== d.documentElement; e = e.parentElement) {
+              if (e.tagName === 'IFRAME' && !sonraki) { const r = e.getBoundingClientRect(); try { if (e.contentDocument) sonraki = { w: e.contentWindow, x: x - r.left, y: y - r.top, dx: dx + r.left, dy: dy + r.top }; } catch (z) {} }
+              const p = w.getComputedStyle(e).position;
+              if (p === 'fixed' || p === 'sticky') { const r = e.getBoundingClientRect(); if (r.height < H * 0.4 && dy + r.bottom >= H - 4) pay = Math.max(pay, H - (dy + r.top)); break; }
+            }
+            if (!sonraki) break;
+            w = sonraki.w; x = sonraki.x; y = sonraki.y; dx = sonraki.dx; dy = sonraki.dy;
           }
         }
       }

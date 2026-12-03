@@ -28,7 +28,9 @@ window.AHU_AYAR = {
     { id: 'batarya', renk: '#f0b445', ad: 'Batarya Onay Resmi Kontrolü', aciklama: "İmalatçının onay resmini sipariş föyü ve cihaz DXF'iyle karşılaştırır; ölçü ve kasa uyumunu denetler.", dosyalar: { tek: 'araclar/batarya.html' } },
     { id: 'order', renk: '#3fcf8e', ad: 'İş Emri & Malzeme Listesi', aciklama: "Projeler, iş emirleri ve malzeme listeleri; DXF'ten teknik resim ve PDF çıktısı.", dosyalar: { tek: 'araclar/order.html' } },
     { id: 'cfd', renk: '#22b8cf', ad: 'CFD Analiz Raporu', aciklama: 'Otopark jet fan CFD raporunu form üzerinden üretir; yazdır → PDF.', dosyalar: { tek: 'araclar/cfd-rapor.html' } },
-    { id: 'rtu', renk: '#ff8a4c', ad: 'RTU Seçim Aracı', aciklama: 'Rooftop paket klima: 17 adımlık ön seçim sihirbazı ve soğutma çevrimi (şema, P-h diyagramı, komponent listesi).', dosyalar: { tek: 'araclar/rtu.html' } },
+    // 03.12.2026 — RTU Seçim Aracı (rtu) ve Isı Pompalı Rooftop Denge Hesabı (denge) KALDIRILDI (Cenk: «artık rooftop hesap sihirbazımız
+    // olduğuna göre ısı pompalı rooftop denge hesabı ve rtu seçim aracımızı kaldıralım siteden»); dosyaları kovada (araclar/rtu.html,
+    // araclar/isi-pompasi-rooftop-denge.html) duruyor.
     { id: 'nem', renk: '#6fc3ff', ad: 'Buharlı Nemlendirici Seçimi', aciklama: 'Kapasite, ısıtıcı gücü, hazne hacmi, elektrik, buhar hattı ve yıllık işletme gideri — psikrometri ile.', dosyalar: { tek: 'araclar/buharli-nemlendirici.html' } },
     { id: 'sukacagi', renk: '#2ec4a6', ad: 'Su Kaçağı Koruma Setleri', aciklama: 'Aqara ve Tuya tabanlı 5 set: saha durumuna göre öneri, düzenlenebilir fiyat listesi ve maliyet karşılaştırması.', dosyalar: { tek: 'araclar/su-kacagi.html' } },
     { id: 'plan', renk: '#e563c9', ad: 'Ev ve Araç Alım Planı', aciklama: '120 aylık birikim projeksiyonu, BDDK kredi sınırları, kur şoku testi ve tasarruf finansmanı karşılaştırması.', dosyalar: { tek: 'araclar/ev-arac-plani.html' } },
@@ -45,7 +47,6 @@ window.AHU_AYAR = {
     { id: 'plc', renk: '#ff6b6b', ad: 'Otomasyon Atölyesi', aciklama: 'PLC ve elektrik-elektronik devre simülasyonu: pano kurma, kumanda devreleri ve otomasyon denemeleri.', dosyalar: { tek: 'araclar/plc-atolyesi.html' } },
     // 13.10.2026
     { id: 'radyal', renk: '#20c997', ad: 'Radyal Fan Tasarım', aciklama: 'Debi ve basınçtan radyal fan tasarımı: çark ölçüleri, kanat açıları, kasa, şaft, motor seçimi ve çizimler.', dosyalar: { tek: 'araclar/radyal-fan-tasarim.html' } },
-    { id: 'denge', renk: '#4dabf7', ad: 'Isı Pompalı Rooftop Denge Hesabı', aciklama: 'Kompresör katalog verisinden ısı pompalı rooftop denge noktaları: ısıtma ve soğutmada gerçek kapasite, güç ve öneriler.', dosyalar: { tek: 'araclar/isi-pompasi-rooftop-denge.html' } },
     { id: 'ktatolye', renk: '#94d82d', ad: 'Kontrol Tezgâhı Atölyesi', aciklama: 'Nem alma santrali otomasyonu dersleri: psikrometri, pano ve alet tanıma, kablolama tahtası ve canlı santral denemeleri.', dosyalar: { tek: 'araclar/kontrol-tezgahi-atolyesi.html' } },
     // 08.11.2026 — Makine Hesap Defteri (G-0020)
     { id: 'makine', renk: '#e8590c', ad: 'Makine Hesap Defteri', aciklama: 'Makine mühendisliği lisans müfredatındaki hesaplar: statik, mukavemet, dinamik, titreşim, termodinamik, akışkanlar, sayısal yöntemler.', dosyalar: { tek: 'araclar/makine-hesap-defteri.html' } },

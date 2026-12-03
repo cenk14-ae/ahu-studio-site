@@ -9,22 +9,15 @@
      Programlar blob çerçevede bu politikayı DEVRALMASIN diye blob'u program-acici.html oluşturur (index.js → programAcici).
      frame-ancestors / report-uri meta ile verilemez (GitHub Pages başlık veremez; tıklama tuzağına karşı cerceve-kalkan.js). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://eqekvkfbysjzueywfiya.supabase.co wss://eqekvkfbysjzueywfiya.supabase.co; frame-src 'self' blob: https://challenges.cloudflare.com; child-src 'self' blob: https://challenges.cloudflare.com; worker-src 'none'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<!-- SAYFA KORUMASI: başka bir site bu sayfayı çerçeve içine alamaz (tıklama tuzağı). Pages güvenlik başlığı
-     veremediği için JS ile: çerçevedeyse görünmez kalır ve kendi adresine kaçar. -->
-<style id="cerceve-kalkan">html{display:none!important}</style>
-<script src="cerceve-kalkan.js?v=20261108a"></script>
-<script src="on-oturum.js?v=20261203a"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="ios-yakinlik.js?v=20261203a"></script>
-<title>ALTINAY</title>
-<meta name="description" content="Klima santrali kapak yerleşimi, DXF ve Excel üretimi">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="stil.css?v=20261203a">
-<!-- ÖNDEN YÜKLEME (03.12.2026, Cenk «siteyi de hızlandır»): gövde sonundaki eşzamanlı betikler tarayıcının ön tarayıcısına
-     yakalanmıyor, sırayla (~200 ms × 16) iniyordu — ilk açılış ~4 sn. Burada hepsi AYNI ANDA istenir; çalışma sırası ve yeri
-     değişmez (betikler aşağıdaki yerlerinde çalışır). supabase-js satırı aşağıdaki <script> ile aynı integrity/crossorigin
-     taşımalı (yoksa iki kez iner). Betik eklenir/damgası değişirse buradaki satır da güncellenir. -->
+<!-- ÖNDEN YÜKLEME (03.12.2026, Cenk «siteyi de hızlandır»): eşzamanlı betikler tarayıcının ön tarayıcısına yakalanmıyor,
+     sırayla iniyordu (stil ve yazı tipi de onları bekliyordu). Burada hepsi AYNI ANDA istenir; çalışma sırası ve yeri değişmez
+     (betikler aşağıdaki yerlerinde çalışır). Betik/stil eklenir ya da ?v= damgası değişirse buradaki satır da AYNI değerle
+     güncellenir (yoksa iki kez iner); integrity taşıyan satır aşağıdaki <script> ile aynı integrity/crossorigin'i taşır. -->
+<link rel="preload" as="script" href="cerceve-kalkan.js?v=20261108a">
+<link rel="preload" as="script" href="on-oturum.js?v=20261203a">
+<link rel="preload" as="script" href="ios-yakinlik.js?v=20261203a">
+<link rel="preload" as="style" href="stil.css?v=20261203a">
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha256-qGftvPsCk3Cu7HIj3WGAtWC2IfvjvGTGWE+wNp0be84=" crossorigin="anonymous">
 <link rel="preload" as="script" href="config.js?v=20261203c">
 <link rel="preload" as="script" href="tema/point-tema.js?v=20261202a">
@@ -42,6 +35,19 @@
 <link rel="preload" as="script" href="index.js?v=20261203f">
 <link rel="preload" as="script" href="cerez-bildirimi.js?v=20261124a">
 <link rel="preload" as="script" href="index-tanitim.js?v=20261108a">
+<link rel="preload" as="font" type="font/woff2" href="harici/inter-5.3.0/inter-latin-ext-wght-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="harici/inter-5.3.0/inter-latin-wght-normal.woff2" crossorigin>
+<!-- SAYFA KORUMASI: başka bir site bu sayfayı çerçeve içine alamaz (tıklama tuzağı). Pages güvenlik başlığı
+     veremediği için JS ile: çerçevedeyse görünmez kalır ve kendi adresine kaçar. -->
+<style id="cerceve-kalkan">html{display:none!important}</style>
+<script src="cerceve-kalkan.js?v=20261108a"></script>
+<script src="on-oturum.js?v=20261203a"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="ios-yakinlik.js?v=20261203a"></script>
+<title>ALTINAY</title>
+<meta name="description" content="Klima santrali kapak yerleşimi, DXF ve Excel üretimi">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="stil.css?v=20261203a">
 <!-- POINT TEMA 1.4 (02.12.2026) — giriş kartı dışındaki her şey (.pt kapsayıcıları); ayrıntı site-tema.js başı -->
 <!-- tema yazısı (Inter) burada stil.css'in @font-face'inden gelir; tema/point-tema-yazi.css yalnız yönetim/yasal sayfalarda
      (aynı adla ikinci kez tanımlanırsa giriş kartının yazısı değişiyor — 02.12.2026 denemesi) -->

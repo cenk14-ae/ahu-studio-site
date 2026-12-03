@@ -7,6 +7,20 @@
      Metin sürümü kayıt formundaki onay sürümüyle (index.js KOSUL_SURUM, supabase/22-kvkk-onay.sql) aynı tutulur. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- ÖNDEN YÜKLEME (03.12.2026, Cenk «siteyi de hızlandır»): eşzamanlı betikler tarayıcının ön tarayıcısına yakalanmıyor,
+     sırayla iniyordu (stil ve yazı tipi de onları bekliyordu). Burada hepsi AYNI ANDA istenir; çalışma sırası ve yeri değişmez
+     (betikler aşağıdaki yerlerinde çalışır). Betik/stil eklenir ya da ?v= damgası değişirse buradaki satır da AYNI değerle
+     güncellenir (yoksa iki kez iner); integrity taşıyan satır aşağıdaki <script> ile aynı integrity/crossorigin'i taşır. -->
+<link rel="preload" as="script" href="ios-yakinlik.js?v=20261203a">
+<link rel="preload" as="style" href="tema/point-tema-yazi.css?v=20261202a">
+<link rel="preload" as="style" href="tema/point-tema.css?v=20261203a">
+<link rel="preload" as="style" href="yasal.css?v=20261203a">
+<link rel="preload" as="script" href="tema/point-tema-zemin.js?v=20261202a">
+<link rel="preload" as="script" href="tema/point-tema.js?v=20261202a">
+<link rel="preload" as="script" href="site-tema.js?v=20261203e">
+<link rel="preload" as="script" href="yasal.js?v=20261202a">
+<link rel="preload" as="font" type="font/woff2" href="tema/inter-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="tema/inter-tr.woff2" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="ios-yakinlik.js?v=20261203a"></script>
 <title>Kişisel Verilerin İşlenmesine İlişkin Aydınlatma Metni — ALTINAY</title>
@@ -15,13 +29,6 @@
 <link rel="stylesheet" href="tema/point-tema-yazi.css?v=20261202a">
 <link rel="stylesheet" href="tema/point-tema.css?v=20261203a">
 <link rel="stylesheet" href="yasal.css?v=20261203a">
-<!-- ÖNDEN YÜKLEME (03.12.2026, Cenk «siteyi de hızlandır»): gövde sonundaki eşzamanlı betikler tarayıcının ön tarayıcısına
-     yakalanmıyor, sırayla iniyordu. Burada hepsi AYNI ANDA istenir; çalışma sırası ve yeri değişmez (betikler aşağıdaki
-     yerlerinde çalışır). Betik eklenir/damgası değişirse buradaki satır da güncellenir. -->
-<link rel="preload" as="script" href="tema/point-tema-zemin.js?v=20261202a">
-<link rel="preload" as="script" href="tema/point-tema.js?v=20261202a">
-<link rel="preload" as="script" href="site-tema.js?v=20261203e">
-<link rel="preload" as="script" href="yasal.js?v=20261202a">
 </head>
 <body class="pt">
 <div class="pt-zemin" aria-hidden="true"></div>

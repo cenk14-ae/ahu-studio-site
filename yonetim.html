@@ -6,11 +6,29 @@
      (yonetim.js, cerceve-kalkan.js). Bu sayfa program açmaz, Turnstile kullanmaz → çerçeve izni yok. img-src data: MFA QR görseli için.
      style-src 'unsafe-inline': style="" öznitelikleri (betik güvenliğini etkilemez). frame-ancestors meta ile verilemez. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://eqekvkfbysjzueywfiya.supabase.co wss://eqekvkfbysjzueywfiya.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- ÖNDEN YÜKLEME (03.12.2026, Cenk «siteyi de hızlandır»): eşzamanlı betikler tarayıcının ön tarayıcısına yakalanmıyor,
+     sırayla iniyordu (stil ve yazı tipi de onları bekliyordu). Burada hepsi AYNI ANDA istenir; çalışma sırası ve yeri değişmez
+     (betikler aşağıdaki yerlerinde çalışır). Betik/stil eklenir ya da ?v= damgası değişirse buradaki satır da AYNI değerle
+     güncellenir (yoksa iki kez iner); integrity taşıyan satır aşağıdaki <script> ile aynı integrity/crossorigin'i taşır. -->
+<link rel="preload" as="script" href="cerceve-kalkan.js?v=20261108a">
+<link rel="preload" as="script" href="ios-yakinlik.js?v=20261203a">
+<link rel="preload" as="style" href="tema/point-tema-yazi.css?v=20261202a">
+<link rel="preload" as="style" href="tema/point-tema.css?v=20261203a">
+<link rel="preload" as="style" href="yonetim.css?v=20261203c">
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha256-qGftvPsCk3Cu7HIj3WGAtWC2IfvjvGTGWE+wNp0be84=" crossorigin="anonymous">
+<link rel="preload" as="script" href="config.js?v=20261203c">
+<link rel="preload" as="script" href="oturum-kapisi.js?v=20261203a">
+<link rel="preload" as="script" href="tema/point-tema-zemin.js?v=20261202a">
+<link rel="preload" as="script" href="tema/point-tema.js?v=20261202a">
+<link rel="preload" as="script" href="site-tema.js?v=20261203e">
+<link rel="preload" as="script" href="yonetim.js?v=20261203a">
+<link rel="preload" as="font" type="font/woff2" href="tema/inter-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="tema/inter-tr.woff2" crossorigin>
 <!-- SAYFA KORUMASI: başka bir site bu sayfayı çerçeve içine alamaz (tıklama tuzağı). Pages güvenlik başlığı
      veremediği için JS ile: çerçevedeyse görünmez kalır ve kendi adresine kaçar. -->
 <style id="cerceve-kalkan">html{display:none!important}</style>
 <script src="cerceve-kalkan.js?v=20261108a"></script>
-<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="ios-yakinlik.js?v=20261203a"></script>
 <title>ALTINAY · Yönetim</title>
@@ -23,17 +41,6 @@
 <link rel="stylesheet" href="tema/point-tema-yazi.css?v=20261202a">
 <link rel="stylesheet" href="tema/point-tema.css?v=20261203a">
 <link rel="stylesheet" href="yonetim.css?v=20261203c">
-<!-- ÖNDEN YÜKLEME (03.12.2026, Cenk «siteyi de hızlandır»): gövde sonundaki eşzamanlı betikler tarayıcının ön tarayıcısına
-     yakalanmıyor, sırayla (~200 ms × 16) iniyordu — ilk açılış ~4 sn. Burada hepsi AYNI ANDA istenir; çalışma sırası ve yeri
-     değişmez (betikler aşağıdaki yerlerinde çalışır). supabase-js satırı aşağıdaki <script> ile aynı integrity/crossorigin
-     taşımalı (yoksa iki kez iner). Betik eklenir/damgası değişirse buradaki satır da güncellenir. -->
-<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha256-qGftvPsCk3Cu7HIj3WGAtWC2IfvjvGTGWE+wNp0be84=" crossorigin="anonymous">
-<link rel="preload" as="script" href="config.js?v=20261203c">
-<link rel="preload" as="script" href="oturum-kapisi.js?v=20261203a">
-<link rel="preload" as="script" href="tema/point-tema-zemin.js?v=20261202a">
-<link rel="preload" as="script" href="tema/point-tema.js?v=20261202a">
-<link rel="preload" as="script" href="site-tema.js?v=20261203e">
-<link rel="preload" as="script" href="yonetim.js?v=20261203a">
 </head>
 <body class="pt">
 <div class="pt-zemin" aria-hidden="true"></div>

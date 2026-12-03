@@ -135,3 +135,19 @@ button.eposta:hover { color: var(--pt-vurgu); }
 
 /* Saydam camda açılır liste oku (02.12.2026): temanın saydam kip kuralı .pt-secim arka planını kısa yazımla ezip oku siliyor; 03.12: üzerine gelince (:hover) de aynı */
 :root[data-pt-cam="saydam"] .pt-secim, .pt-secim:hover { background-image: linear-gradient(45deg, transparent 50%, var(--pt-murekkep-2) 50%), linear-gradient(135deg, var(--pt-murekkep-2) 50%, transparent 50%); background-position: calc(100% - 19px) 18px, calc(100% - 14px) 18px; background-size: 5px 5px; background-repeat: no-repeat; }
+
+/* 03.12.2026 Cenk: «yönetici panelinde kullanıcıların kartları birbirinden ayırt etmek kolay olmalı şuan bütün gibi» —
+   her kullanıcı (bilgi satırı + programlar satırı) ayrı, aralıklı bir kart; sol şerit lisans durumunu renkle gösterir */
+#panel_lisans tbody { display: flex; flex-direction: column; }
+#panel_lisans tr[data-id]:not(.prog-satir) { margin-top: var(--pt-b-4); background: var(--pt-yuzey-1); border: 1px solid var(--pt-cizgi); border-bottom: 0;
+  border-radius: var(--pt-r-kutu) var(--pt-r-kutu) 0 0; padding: var(--pt-b-4) var(--pt-b-5) var(--pt-b-3); box-shadow: inset 4px 0 0 var(--y-serit, var(--pt-cizgi)); }
+#panel_lisans tbody > tr[data-id]:first-child { margin-top: 0; border-top: 1px solid var(--pt-cizgi); }
+#panel_lisans tr.prog-satir { background: var(--pt-yuzey-1); border: 1px solid var(--pt-cizgi); border-top: 1px dashed var(--pt-cizgi);
+  border-radius: 0 0 var(--pt-r-kutu) var(--pt-r-kutu); padding: var(--pt-b-3) var(--pt-b-5) var(--pt-b-4); box-shadow: inset 4px 0 0 var(--y-serit, var(--pt-cizgi)); }
+#panel_lisans tr[data-durum="ok"], #panel_lisans tr[data-durum="ok"] + tr.prog-satir { --y-serit: var(--pt-iyi); }
+#panel_lisans tr[data-durum="bekliyor"], #panel_lisans tr[data-durum="bekliyor"] + tr.prog-satir { --y-serit: var(--pt-uyari); }
+#panel_lisans tr[data-durum="bitti"], #panel_lisans tr[data-durum="bitti"] + tr.prog-satir { --y-serit: var(--pt-hata); }
+#panel_lisans td.k-kim .eposta { font-size: var(--pt-y-l); font-weight: 600; }
+@media screen and (max-width: 760px) {
+  #panel_lisans tr[data-id]:not(.prog-satir), #panel_lisans tr.prog-satir { padding-left: var(--pt-b-4); padding-right: var(--pt-b-3); }
+}

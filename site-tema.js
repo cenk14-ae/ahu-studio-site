@@ -12,7 +12,7 @@
      ve Zemin görseli düğmeleri (örnek ekrandaki gibi, düğme geçilecek kipin adını yazar); kartlar zemin hazır olunca süzülür. */
 (function () {
   'use strict';
-  var SURUM = '20261203b';          // site-tema.css
+  var SURUM = '20261203c';          // site-tema.css
   var TEMA_SURUM = '20261203a';     // tema/ dosyaları (03.12.2026: point-tema.css 1.4.1 okunurluk yaması) — yönetim/yasal sayfalarla aynı damga, tek önbellek
   var PT = window.PT;
   if (!PT) return;   // tema dosyası inemediyse site eski görünümüyle çalışmaya devam eder

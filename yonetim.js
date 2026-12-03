@@ -276,7 +276,8 @@
       // Onay kutusu temada label.pt-onay; data-alan'lı input aynı kalır (Kaydet onu okur), ad ekran okuyucu için
       const onay = (alan, acik, ad, baslik) => '<label class="pt-onay"' + (baslik ? ' title="' + baslik + '"' : '') + '><input type="checkbox" data-alan="' + alan + '"' + (acik ? ' checked' : '') +
         '><span class="pt-onay-kutu"></span><span class="pt-gizli-gorsel">' + ad + '</span></label>';
-      return '<tr data-id="' + l.user_id + '">' +
+      // 03.12.2026: data-durum → kartın sol şeridi (Geçerli yeşil / Pasif sarı / Süresi doldu kırmızı)
+      return '<tr data-id="' + l.user_id + '" data-durum="' + c + '">' +
         '<td data-e="Kullanıcı" class="k-kim"><button type="button" class="eposta" data-is="gecmis" title="Giriş ve etkinlik geçmişi">' + kac(l.eposta) + '</button>' + dogrulamaIsareti(l) + '<input class="pt-girdi y-kucuk" data-alan="ad" value="' + kac(l.ad) + '" placeholder="Ad Soyad (antete yazılır)" title="Excel antetinin ÇİZEN hücresine yazılır">' +
           '<select class="pt-secim y-kucuk" data-alan="firma_id" title="Ortak santral kütüphanesi bu firmaya göre">' + firmaSecenek(l.firma_id) + '</select>' +
           (l.firma ? '<div class="pt-not" title="Kayıt olurken yazdığı firma">Kayıtta: ' + kac(l.firma) + '</div>' : '') + '</td>' +

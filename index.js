@@ -580,7 +580,7 @@
       if (program.id === 'ahu' && window.Kutuphane) Kutuphane.kur({ sb, uid: oturum.user.id, yonetici: !!d.yonetici, adminKod: !!(d.yonetici || d.admin_kod), cerceve: f });
       // 03.12.2026: program hazır olana dek çerçeve GÖRÜNMEZ (yarım çizim / AHU açılış perdesi görünmesin), ana sayfa yerinde kalır
       let gosterildi = false;
-      const goster_ = function(){ if (gosterildi || no !== ACILIS_NO) return; gosterildi = true; f.style.visibility = ''; $('ana_sayfa').hidden = true; kartMesgul(null); $('menu').hidden = false; perdeKaldir(); };
+      const goster_ = function(){ if (gosterildi || no !== ACILIS_NO) return; gosterildi = true; f.style.visibility = ''; $('ana_sayfa').hidden = true; kartMesgul(null); $('menu').hidden = false; perdeKaldir(); menuKonumu(); setTimeout(menuKonumu, 1200); };
       f.onload = function(){ programYuklendi(); programHazir(goster_); };
       setTimeout(function(){ if (f.onload && !f.hidden) goster_(); }, 20000);   // emniyet: hiçbir durumda gizli kalmasın
       // G-0016 (CSP): blob adresini ve gezinmeyi program-acici.html yapar → program bu sayfanın sıkı CSP'sini devralmaz
@@ -1065,6 +1065,25 @@
     anaSayfa(ANA.oturum, ANA.d, ANA.izinli);
     window.scrollTo(0, 0);
   }
+  // 03.12.2026: telefonda «Menü» düğmesi programın kendi alt çubuğunun (sabit/yapışkan alt gezinme) üstüne binmesin —
+  // çerçevenin sağ alt köşesindeki öğeden yukarı doğru sabit/yapışkan kapsayıcı aranır, yüksekliği kadar düğme kaldırılır.
+  function menuKonumu(){
+    const m = $('menu'), f = $('uygulama'); let pay = 0;
+    try {
+      if (window.innerWidth <= 760 && !f.hidden) {
+        const d = f.contentDocument, w = f.contentWindow, W = w.innerWidth, H = w.innerHeight;
+        for (const x of [W - 40, W / 2, 40]) {
+          let e = d.elementFromPoint(x, H - 12);
+          for (; e && e !== d.body && e !== d.documentElement; e = e.parentElement) {
+            const p = w.getComputedStyle(e).position;
+            if (p === 'fixed' || p === 'sticky') { const r = e.getBoundingClientRect(); if (r.bottom >= H - 2 && r.height < H * 0.4) pay = Math.max(pay, H - r.top); break; }
+          }
+        }
+      }
+    } catch (e) {}
+    m.style.setProperty('--menu-alt-pay', Math.round(pay) + 'px');
+  }
+  window.addEventListener('resize', () => { if (!$('menu').hidden) menuKonumu(); });
   // Telefonda program menüsü tek düğme (03.12.2026): dokununca açılır, dışarı/programa dokununca kapanır
   function menuKapat(){ $('menu').classList.remove('acik'); $('menu_ac').setAttribute('aria-expanded', 'false'); }
   $('menu_ac').addEventListener('click', () => { const a = $('menu').classList.toggle('acik'); $('menu_ac').setAttribute('aria-expanded', String(a)); });

@@ -197,9 +197,18 @@ body:has(#ana_sayfa:not([hidden])) .cerez-band { left: calc(60px + 2 * var(--pt-
   #menu.pt > :not(.menu-ac) { display: none; }
   #menu.pt.acik > :not(.menu-ac):not([hidden]) { display: inline-flex; opacity: 1; }
   #menu.pt > #menu_bulut[data-durum=hata]:not([hidden]), #menu.pt > #menu_bulut[data-durum=cevrimdisi]:not([hidden]) { display: inline-flex; }
-  #menu.pt .menu-ac { display: inline-flex; opacity: .75; height: 36px; padding: 0 14px; }
-  #menu.pt.acik .menu-ac { opacity: 1; }
-  #menu.pt.acik .pt-cip { height: 36px; }
+  /* 03.12.2026 Cenk: «açılır menü tuşu çok kenarda sağ altta kalıyor … telefonumun köşesi yuvarlak … küçük ve sönük, bilmeyen bulamaz»
+     → köşeden içeri (yuvarlak ekran köşesi + ana ekran çubuğu payı), büyük, dolu vurgu rengi, simgeli, her zaman tam görünür */
+  #menu.pt { right: max(20px, calc(env(safe-area-inset-right) + 14px)); bottom: calc(max(26px, calc(env(safe-area-inset-bottom) + 16px)) + var(--menu-alt-pay, 0px)); gap: 8px; }
+  #menu.pt .menu-ac { display: inline-flex; align-items: center; gap: 9px; opacity: 1; height: 48px; padding: 0 20px 0 16px;
+    font-size: var(--pt-y-m); font-weight: 600; letter-spacing: .01em; background: var(--pt-vurgu-dolgu); color: var(--pt-vurgu-ustu);
+    border: 0; box-shadow: 0 8px 24px rgba(4, 10, 19, .38), 0 0 0 1px rgba(255, 255, 255, .14) inset; text-shadow: none; }
+  #menu.pt .menu-ac::before { content: ""; flex: none; width: 17px; height: 13px;
+    background: linear-gradient(currentColor, currentColor) 0 0 / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) 0 50% / 100% 2px no-repeat,
+      linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat; border-radius: 1px; }
+  #menu.pt.acik .menu-ac::before { width: 14px; height: 14px;
+    background: linear-gradient(45deg, transparent 45%, currentColor 45%, currentColor 55%, transparent 55%), linear-gradient(-45deg, transparent 45%, currentColor 45%, currentColor 55%, transparent 55%); }
+  #menu.pt.acik .pt-cip { height: 44px; padding: 0 18px; font-size: var(--pt-y-s); box-shadow: 0 6px 18px rgba(4, 10, 19, .28); }
   /* uzun e-posta adresi üst şeride sığsın; düğme alta insin */
   #ana_sayfa .pt-ust { flex-wrap: wrap; row-gap: var(--pt-b-2); }
 }

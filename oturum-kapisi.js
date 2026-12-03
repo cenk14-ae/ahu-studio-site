@@ -16,7 +16,11 @@
     var cerez = document.cookie.split('; ').some(function (c) { return c.indexOf(C + '=') === 0; });
     var son = +(localStorage.getItem(N) || 0);
     var kayit = localStorage.getItem(K);
-    if (kayit && (!cerez || !son || Date.now() - son > BAYAT_MS)) {
+    var dusmus = !cerez || !son || Date.now() - son > BAYAT_MS;
+    // 03.12.2026 (siber-güvenlik bulgu 1, OWASP ASVS V8.2.2): tarayıcı kapanmışsa bu tarayıcıda saklanan program dosyaları
+    // da silinir (program-onbellek.js) — giriş yapmadan diskten okunamasın. Önbellek yalnız aynı tarayıcı oturumunda yaşar.
+    if (dusmus) { try { indexedDB.deleteDatabase('altinay-program-onbellek'); } catch (e) {} }
+    if (kayit && dusmus) {
       // Aktif oturumu sunucuda boşalt (belirteç hâlâ geçerliyse; değilse sessiz geç)
       try {
         var j = JSON.parse(kayit);

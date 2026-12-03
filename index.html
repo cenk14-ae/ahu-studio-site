@@ -21,6 +21,27 @@
 <meta name="description" content="Klima santrali kapak yerleşimi, DXF ve Excel üretimi">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="stil.css?v=20261203a">
+<!-- ÖNDEN YÜKLEME (03.12.2026, Cenk «siteyi de hızlandır»): gövde sonundaki eşzamanlı betikler tarayıcının ön tarayıcısına
+     yakalanmıyor, sırayla (~200 ms × 16) iniyordu — ilk açılış ~4 sn. Burada hepsi AYNI ANDA istenir; çalışma sırası ve yeri
+     değişmez (betikler aşağıdaki yerlerinde çalışır). supabase-js satırı aşağıdaki <script> ile aynı integrity/crossorigin
+     taşımalı (yoksa iki kez iner). Betik eklenir/damgası değişirse buradaki satır da güncellenir. -->
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha256-qGftvPsCk3Cu7HIj3WGAtWC2IfvjvGTGWE+wNp0be84=" crossorigin="anonymous">
+<link rel="preload" as="script" href="config.js?v=20261203c">
+<link rel="preload" as="script" href="tema/point-tema.js?v=20261202a">
+<link rel="preload" as="script" href="site-tema.js?v=20261203e">
+<link rel="preload" as="script" href="oturum-kapisi.js?v=20261203a">
+<link rel="preload" as="script" href="ikonlar.js?v=20261125a">
+<link rel="preload" as="script" href="arka-plan.js">
+<link rel="preload" as="script" href="kullanici-verisi.js?v=20261203a">
+<link rel="preload" as="script" href="bekleme.js?v=20261106a">
+<link rel="preload" as="script" href="kutuphane.js">
+<link rel="preload" as="script" href="etkinlik-kaydi.js?v=20261013d">
+<link rel="preload" as="script" href="qr-kod.js?v=20261112a">
+<link rel="preload" as="script" href="qr-giris.js?v=20261112a">
+<link rel="preload" as="script" href="program-onbellek.js?v=20261203a">
+<link rel="preload" as="script" href="index.js?v=20261203f">
+<link rel="preload" as="script" href="cerez-bildirimi.js?v=20261124a">
+<link rel="preload" as="script" href="index-tanitim.js?v=20261108a">
 <!-- POINT TEMA 1.4 (02.12.2026) — giriş kartı dışındaki her şey (.pt kapsayıcıları); ayrıntı site-tema.js başı -->
 <!-- tema yazısı (Inter) burada stil.css'in @font-face'inden gelir; tema/point-tema-yazi.css yalnız yönetim/yasal sayfalarda
      (aynı adla ikinci kez tanımlanırsa giriş kartının yazısı değişiyor — 02.12.2026 denemesi) -->
@@ -375,12 +396,12 @@
 <!-- G-0014 S3/B4: supabase-js sürümü sabit + SRI. Özet: https://data.jsdelivr.com/v1/packages/npm/@supabase/supabase-js@2.119.0?structure=flat
      (/dist/umd/supabase.js «hash») ve indirilen dosyanın SHA-256'sı, 07.11.2026'da ikisi de doğrulandı. Sürüm yükseltilirse özet de değişmeli. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha256-qGftvPsCk3Cu7HIj3WGAtWC2IfvjvGTGWE+wNp0be84=" crossorigin="anonymous"></script>
-<script src="config.js?v=20261203b"></script>
+<script src="config.js?v=20261203c"></script>
 <!-- 02.12.2026 (2): defer — giriş ekranı tema betiklerini beklemeden çizilsin; index.js SiteTema'yı yalnız oturum/lisans
      yanıtından SONRA (ağ beklemesi) kullanır, o ana kadar ertelenen betikler çalışmış olur (window.SiteTema denetimli) -->
 <script src="tema/point-tema.js?v=20261202a" defer></script>
 <script src="site-tema.js?v=20261203e" defer></script>
-<script src="oturum-kapisi.js"></script>
+<script src="oturum-kapisi.js?v=20261203a"></script>
 <script src="ikonlar.js?v=20261125a"></script>
 <script src="arka-plan.js"></script>
 <script src="kullanici-verisi.js?v=20261203a"></script>
@@ -390,7 +411,8 @@
 <script src="qr-kod.js?v=20261112a"></script>
 <script src="qr-giris.js?v=20261112a"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-<script src="index.js?v=20261203e"></script>
+<script src="program-onbellek.js?v=20261203a"></script>
+<script src="index.js?v=20261203f"></script>
 <script src="cerez-bildirimi.js?v=20261124a"></script>
 <script src="index-tanitim.js?v=20261108a"></script>
 </body>

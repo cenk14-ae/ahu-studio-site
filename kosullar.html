@@ -15,6 +15,13 @@
 <link rel="stylesheet" href="tema/point-tema-yazi.css?v=20261202a">
 <link rel="stylesheet" href="tema/point-tema.css?v=20261203a">
 <link rel="stylesheet" href="yasal.css?v=20261203a">
+<!-- ÖNDEN YÜKLEME (03.12.2026, Cenk «siteyi de hızlandır»): gövde sonundaki eşzamanlı betikler tarayıcının ön tarayıcısına
+     yakalanmıyor, sırayla iniyordu. Burada hepsi AYNI ANDA istenir; çalışma sırası ve yeri değişmez (betikler aşağıdaki
+     yerlerinde çalışır). Betik eklenir/damgası değişirse buradaki satır da güncellenir. -->
+<link rel="preload" as="script" href="tema/point-tema-zemin.js?v=20261202a">
+<link rel="preload" as="script" href="tema/point-tema.js?v=20261202a">
+<link rel="preload" as="script" href="site-tema.js?v=20261203e">
+<link rel="preload" as="script" href="yasal.js?v=20261202a">
 </head>
 <body class="pt">
 <div class="pt-zemin" aria-hidden="true"></div>

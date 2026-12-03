@@ -266,6 +266,8 @@
   async function cikis(){
     if (window.EtkinlikKaydi) { EtkinlikKaydi.olay('Çıkış yaptı'); try { await EtkinlikKaydi.bitir(); } catch (e) {} }
     try { await sb.rpc('oturum_bitir'); } catch (e) {}
+    // 03.12.2026: çıkışta bu tarayıcıda saklanan program dosyaları silinir (program-onbellek.js)
+    if (window.ProgramOnbellek) { try { await ProgramOnbellek.temizle(1000); } catch (e) {} }
     await sb.auth.signOut({ scope: 'local' });
     location.reload();
   }
@@ -643,12 +645,36 @@
   // ('cache-control: public, 0') taşıyordu; tarayıcı onu yok sayıp dosyayı yaşına göre saatlerce taze
   // saydı ve güncellemeden sonra ESKİ programı açtı — sunucu eski damgaya 409 verdi, arayüz yarım kaldı.
   // cache: 'no-store' tarayıcı önbelleğine hiç bakmaz, her açılışta kovadaki güncel dosya gelir.
+  // 03.12.2026 PROGRAM ÖNBELLEĞİ (program-onbellek.js, Cenk «siteyi de hızlandır»): dosya bu tarayıcıda saklıysa önce
+  // kovaya küçük bir bilgi isteği (aynı RLS: dosya_izni) gider; sürüm + boyut aynıysa saklanan açılır, yoksa aşağıdaki gibi
+  // önbelleksiz iner. Bilgi isteği başarısızsa önbellek kullanılmaz (yetki hep sunucuda denetlenir).
   async function programIndir(dosyaAdi){
     const { data } = await sb.auth.getSession();
     const belirtec = data.session ? data.session.access_token : A.SUPABASE_ANON_KEY;
     const yol = dosyaAdi.split('/').map(encodeURIComponent).join('/');
-    const r = await fetch(A.SUPABASE_URL + '/storage/v1/object/' + A.KOVA + '/' + yol, {
-      headers: { apikey: A.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + belirtec }, cache: 'no-store' });
+    const baslik = { apikey: A.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + belirtec };
+    const PO = (A.PROGRAM_ONBELLEK !== false && data.session) ? window.ProgramOnbellek : null;
+    if (!PO) return programDosyasiIndir(yol, baslik);
+    const uid = data.session.user.id, anahtar = uid + '|' + dosyaAdi;
+    PO.kullaniciDisiniSil(uid).catch(function(){});   // önceki kullanıcının kayıtları (varsa) hemen silinir
+    const [bilgi, kayit] = await Promise.all([
+      fetch(A.SUPABASE_URL + '/storage/v1/object/info/authenticated/' + A.KOVA + '/' + yol, { headers: baslik, cache: 'no-store' })
+        .then(function(r){ if (r.ok) return r.json(); if (r.status === 400 || r.status === 403 || r.status === 404) PO.sil(anahtar).catch(function(){}); return null; })
+        .catch(function(){ return null; }),
+      PO.oku(anahtar, 700).catch(function(){ return null; })   // IndexedDB takılırsa en çok 0,7 sn beklenir
+    ]);
+    const surum = (bilgi && (bilgi.version || bilgi.etag)) ? String(bilgi.version || '') + '|' + String(bilgi.etag || '') : '';
+    if (surum && kayit && kayit.surum === surum && kayit.blob && kayit.blob.size === bilgi.size && kayit.boyut === bilgi.size) return kayit.blob;
+    const blob = await programDosyasiIndir(yol, baslik);
+    // Bilgi indirmeden ÖNCE alındı: arada yeni sürüm yüklendiyse saklanan eski etiketi taşır → sonraki açılışta yeniden iner (eski açılmaz)
+    if (surum && blob.size === bilgi.size) {
+      PO.yaz(anahtar, { surum: surum, boyut: bilgi.size, blob: blob })
+        .catch(function(e){ console.warn('[program önbelleği]', e && e.message); });
+    }
+    return blob;
+  }
+  async function programDosyasiIndir(yol, baslik){
+    const r = await fetch(A.SUPABASE_URL + '/storage/v1/object/' + A.KOVA + '/' + yol, { headers: baslik, cache: 'no-store' });
     if (!r.ok) {
       let m = '';
       try { const j = await r.json(); m = j.message || j.error || ''; } catch (e) {}
@@ -769,7 +795,7 @@
     const { data } = await sb.auth.getSession();
     if (data.session) lisansaBak(data.session);
   });
-  $('acik_vazgec').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); location.reload(); });
+  $('acik_vazgec').addEventListener('click', async () => { if (window.ProgramOnbellek) { try { await ProgramOnbellek.temizle(1000); } catch (e) {} } await sb.auth.signOut({ scope: 'local' }); location.reload(); });
 
   // Aktif cihaz: Realtime ile ANINDA, yedek olarak 30 sn'de bir nabızla izlenir
   function oturumIzle(oturum){
@@ -800,7 +826,7 @@
     siteTemaAc($('oturum_perde'));   // 02.12.2026 Point Tema: perde kendi zeminiyle
   }
   $('oturum_yeniden').addEventListener('click', () => location.reload());
-  $('oturum_cikis').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); location.reload(); });
+  $('oturum_cikis').addEventListener('click', async () => { if (window.ProgramOnbellek) { try { await ProgramOnbellek.temizle(1000); } catch (e) {} } await sb.auth.signOut({ scope: 'local' }); location.reload(); });
 
   // ---------------- OTURUM TAZELEME (28.11.2026) ----------------
   // Cenk: «oturum düzeltmesini de yap». Sorun: bazı kullanıcılar AHU Studio'da «Oturum süresi doldu, sayfayı yenileyin»
@@ -1537,6 +1563,9 @@
       mesaj(ESKI_BAGLANTI === 'signup' ? ESKI_DOGRULAMA : ESKI_GECERSIZ, ESKI_BAGLANTI === 'signup' ? 'tamam' : 'hata');
     }
     if (donusHatasi || PKCE_KODU || ESKI_BAGLANTI) donusAdresiniTemizle();
+    // 03.12.2026 (kontrolcü RED + siber-güvenlik bulgu 1): oturum yoksa bu tarayıcıda saklanan program dosyaları silinir
+    // (yönetimden çıkış, oturum düşmesi vb. hepsi buradan geçer; program-onbellek.js)
+    if (!data.session && window.ProgramOnbellek) ProgramOnbellek.temizle().catch(function(){});
     if (data.session && !acik && $('bolum_yeni').hidden && !kurtarmaDonusu) lisansaBak(data.session);
     else oturumBekleBitir();
   })();

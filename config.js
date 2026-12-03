@@ -9,6 +9,7 @@ window.AHU_AYAR = {
   // Cloudflare Turnstile (robot koruması) — SİTE anahtarı herkese açıktır; GİZLİ anahtar yalnız Supabase'de
   TURNSTILE_SITE_KEY: '0x4AAAAAAFRqsqcVe9JvrZkv',
   LISANS_KONTROL_DK: 30,                  // açıkken lisans kaç dakikada bir yeniden sorulur
+  PROGRAM_ONBELLEK: true,                 // 03.12.2026: indirilen program bu tarayıcıda saklansın, değişmediyse yeniden inmesin (program-onbellek.js); false = kapalı
 
   // PROGRAMLAR — renk = kartın ve sekme simgesinin rengi; simge ikonlar.js'te (anahtar = id).
   // yöneticinin ana sayfasında birer kart olur. İlki varsayılandır:

@@ -645,36 +645,71 @@
   // ('cache-control: public, 0') taşıyordu; tarayıcı onu yok sayıp dosyayı yaşına göre saatlerce taze
   // saydı ve güncellemeden sonra ESKİ programı açtı — sunucu eski damgaya 409 verdi, arayüz yarım kaldı.
   // cache: 'no-store' tarayıcı önbelleğine hiç bakmaz, her açılışta kovadaki güncel dosya gelir.
-  // 03.12.2026 PROGRAM ÖNBELLEĞİ (program-onbellek.js, Cenk «siteyi de hızlandır»): dosya bu tarayıcıda saklıysa önce
-  // kovaya küçük bir bilgi isteği (aynı RLS: dosya_izni) gider; sürüm + boyut aynıysa saklanan açılır, yoksa aşağıdaki gibi
+  // 03.12.2026 PROGRAM ÖNBELLEĞİ (program-onbellek.js, Cenk «siteyi de hızlandır»): dosya bu tarayıcıda saklıysa kovaya
+  // küçük bir bilgi isteği (aynı RLS: dosya_izni) gider; sürüm + boyut aynıysa saklanan açılır, yoksa aşağıdaki gibi
   // önbelleksiz iner. Bilgi isteği başarısızsa önbellek kullanılmaz (yetki hep sunucuda denetlenir).
+  // 04.12.2026: bilgi isteği ile indirme AYNI ANDA başlar (program-onbellek.js başındaki «önce bilgi» anlatımı yerine bu geçerli).
   async function programIndir(dosyaAdi){
     const { data } = await sb.auth.getSession();
     const belirtec = data.session ? data.session.access_token : A.SUPABASE_ANON_KEY;
     const yol = dosyaAdi.split('/').map(encodeURIComponent).join('/');
     const baslik = { apikey: A.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + belirtec };
     const PO = (A.PROGRAM_ONBELLEK !== false && data.session) ? window.ProgramOnbellek : null;
-    if (!PO) return programDosyasiIndir(yol, baslik);
+    if (!PO) return (await programDosyasiIndir(yol, baslik)).blob;
     const uid = data.session.user.id, anahtar = uid + '|' + dosyaAdi;
     PO.kullaniciDisiniSil(uid).catch(function(){});   // önceki kullanıcının kayıtları (varsa) hemen silinir
-    const [bilgi, kayit] = await Promise.all([
+    // 04.12.2026 Cenk: «siteyi hızlandırcam diye yavaşlatmışsın, kartlara tıklayınca açılması zaman alıyor». Önbellek
+    // tarayıcı oturumunda yaşadığı için çoğu açılış ıskalıyordu ve indirme bilgi isteğinin dönüşünü (~0,3–0,6 sn) bekliyordu.
+    // Artık dosya bilgi isteğiyle AYNI ANDA iner: hangisi önce biterse — bilgi + saklanan kayıt geçerliyse saklanan açılır ve
+    // indirme kesilir (isabette dosyanın bir kısmı boşuna iner: bilinçli takas); dosya önce inerse hemen açılır, bilgi
+    // gelince arka planda saklanır. Yavaş bilgi isteği açılışı hiç bekletmez.
+    const kes = new AbortController();
+    const indirme = programDosyasiIndir(yol, baslik, kes.signal);
+    const kontrol = Promise.all([
       fetch(A.SUPABASE_URL + '/storage/v1/object/info/authenticated/' + A.KOVA + '/' + yol, { headers: baslik, cache: 'no-store' })
-        .then(function(r){ if (r.ok) return r.json(); if (r.status === 400 || r.status === 403 || r.status === 404) PO.sil(anahtar).catch(function(){}); return null; })
+        .then(function(r){
+          if (r.ok) return r.json().then(function(j){ return { j: j, etag: r.headers.get('etag'), tarih: r.headers.get('last-modified') }; });
+          if (r.status === 400 || r.status === 403 || r.status === 404) PO.sil(anahtar).catch(function(){});
+          return null; })
         .catch(function(){ return null; }),
       PO.oku(anahtar, 700).catch(function(){ return null; })   // IndexedDB takılırsa en çok 0,7 sn beklenir
+    ]).then(function(l){
+      const bi = l[0], bilgi = bi && bi.j, kayit = l[1];
+      const surum = (bilgi && (bilgi.version || bilgi.etag)) ? String(bilgi.version || '') + '|' + String(bilgi.etag || '') : '';
+      const isabet = !!(surum && kayit && kayit.surum === surum && kayit.blob && kayit.blob.size === bilgi.size && kayit.boyut === bilgi.size);
+      return { bi: bi, bilgi: bilgi, surum: surum, kayit: isabet ? kayit : null };
+    });
+    let ilk = await Promise.race([
+      kontrol.then(function(k){ return { k: k }; }),
+      indirme.then(function(x){ return { x: x }; }, function(e){ return { e: e }; })
     ]);
-    const surum = (bilgi && (bilgi.version || bilgi.etag)) ? String(bilgi.version || '') + '|' + String(bilgi.etag || '') : '';
-    if (surum && kayit && kayit.surum === surum && kayit.blob && kayit.blob.size === bilgi.size && kayit.boyut === bilgi.size) return kayit.blob;
-    const blob = await programDosyasiIndir(yol, baslik);
-    // Bilgi indirmeden ÖNCE alındı: arada yeni sürüm yüklendiyse saklanan eski etiketi taşır → sonraki açılışta yeniden iner (eski açılmaz)
-    if (surum && blob.size === bilgi.size) {
-      PO.yaz(anahtar, { surum: surum, boyut: bilgi.size, blob: blob })
-        .catch(function(e){ console.warn('[program önbelleği]', e && e.message); });
+    if (ilk.k) {
+      if (ilk.k.kayit) { kes.abort(); indirme.catch(function(){}); return ilk.k.kayit.blob; }
+      ilk = await indirme.then(function(x){ return { x: x }; }, function(e){ return { e: e }; });
     }
-    return blob;
+    if (ilk.e) {
+      // indirme hata verdi: saklanan geçerli kayıt varsa o açılır (yetki bilgi isteğinde sunucuda denetlendi), yoksa hata
+      const k = await Promise.race([kontrol, new Promise(function(coz){ setTimeout(function(){ coz({}); }, 3000); })]);   // takılırsa en çok 3 sn
+      if (k.kayit) return k.kayit.blob;
+      throw ilk.e;
+    }
+    const inen = ilk.x;
+    // Bilgi ile indirme aynı anda gittiği için inen dosyanın bilgidekiyle AYNI sürüm olduğu doğrulanmadan saklanmaz
+    // (yanlış etiketle saklanan eski program sonraki açılışta açılmasın). Karşılaştırma iki yanıtın AYNI kaynaklı başlıklarıyla:
+    // ETag (iki yanıtta okunabiliyorsa; yoksa bilgi JSON'undaki etag) ya da Last-Modified (CORS'ta her zaman okunur).
+    kontrol.then(function(k){
+      if (!k.surum || !k.bi || inen.blob.size !== k.bilgi.size) return;
+      const temiz = function(x){ return String(x || '').replace(/^W\//, '').replace(/"/g, ''); };
+      const bEtag = k.bi.etag || k.bilgi.etag;
+      const ayni = (inen.etag && bEtag) ? temiz(inen.etag) === temiz(bEtag)
+        : !!(inen.tarih && k.bi.tarih && inen.tarih === k.bi.tarih);
+      if (!ayni) { console.info('[program önbelleği] sürüm doğrulanamadı, saklanmadı'); return; }
+      return PO.yaz(anahtar, { surum: k.surum, boyut: k.bilgi.size, blob: inen.blob });
+    }).catch(function(e){ console.warn('[program önbelleği]', e && e.message); });
+    return inen.blob;
   }
-  async function programDosyasiIndir(yol, baslik){
-    const r = await fetch(A.SUPABASE_URL + '/storage/v1/object/' + A.KOVA + '/' + yol, { headers: baslik, cache: 'no-store' });
+  async function programDosyasiIndir(yol, baslik, sinyal){
+    const r = await fetch(A.SUPABASE_URL + '/storage/v1/object/' + A.KOVA + '/' + yol, { headers: baslik, cache: 'no-store', signal: sinyal });
     if (!r.ok) {
       let m = '';
       try { const j = await r.json(); m = j.message || j.error || ''; } catch (e) {}
@@ -682,7 +717,8 @@
       console.warn('[program dosyası]', r.status, m);
       throw trHata((r.status === 400 || r.status === 404 ? 'dosya bulunamadı ya da erişim iznin yok' : r.status === 401 || r.status === 403 ? 'erişim iznin yok' : 'sunucu yanıt vermedi') + ' (HTTP ' + r.status + ').');
     }
-    return r.blob();
+    // ETag / Last-Modified: önbelleğe yazarken inen dosyanın sürümü doğrulanır (programIndir)
+    return { blob: await r.blob(), etag: r.headers.get('etag'), tarih: r.headers.get('last-modified') };
   }
 
   // ---------------- LİSANS BAŞVURUSU (23.10.2026) ----------------

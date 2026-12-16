@@ -139,3 +139,8 @@ on conflict (id) do update set ad = excluded.ad, dosyalar = excluded.dosyalar;
 insert into public.programlar (id, ad, dosyalar) values
   ('chiller', 'Chiller Hesap Sihirbazı', '{araclar/chiller-hesap-sihirbazi.html}')
 on conflict (id) do update set ad = excluded.ad, dosyalar = excluded.dosyalar;
+
+-- 18) 16.12.2026 — SMM Mekanik Tesisat Rehberi (hesap + mevzuat; hesaplar Hesap Merkezi araçlarının kopyası)
+insert into public.programlar (id, ad, dosyalar) values
+  ('smm', 'SMM Mekanik Tesisat Rehberi', '{araclar/smm-rehberi.html}')
+on conflict (id) do update set ad = excluded.ad, dosyalar = excluded.dosyalar;

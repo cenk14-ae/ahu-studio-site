@@ -64,6 +64,11 @@ window.AHU_AYAR = {
     { id: 'chiller', renk: '#3bc9db', ad: 'Chiller Hesap Sihirbazı', aciklama: 'Hava soğutmalı chiller adım adım: scroll / vidalı kompresör, BPHE ya da shell & tube evaporatör, lamelli ya da mikrokanal kondenser, sistem dengesi, performans tablosu, SEER ve rapor.', dosyalar: { tek: 'araclar/chiller-hesap-sihirbazi.html' } },
     // 16.12.2026 — SMM Mekanik Tesisat Rehberi (Cenk: «sitemize yeni bir kart ekliycez … içinde bütün olması gereken hesaplar olucak ve öğrenilmesi gereken bütün mevzuatlar yer alıcak»; hesaplar Hesap Merkezi’nden)
     { id: 'smm', renk: '#4dabf7', ad: 'SMM Mekanik Tesisat Rehberi', aciklama: 'Proje müellifi için hesap ve mevzuat: ısı yükü, debi, kanal-fan, duman tahliye ve basınçlandırma hesapları; yangın, enerji ve meslek mevzuatı, 2007 ↔ 2026 yangın yönetmeliği, soru kartları ve 8 haftalık plan.', dosyalar: { tek: 'araclar/smm-rehberi.html' } },
+    // 17.12.2026 — AHU Studio · Alarko 39HQ (Cenk: «ahu studio alarko modu ekleyelim ama bana özel olsun … bizimkileri bozma» · «kısacası alarko tasarımını yapabilmektir amaç»).
+    // YALNIZ YÖNETİCİ: programlar kataloğuna (2-program-izinleri.sql) EKLENMEDİ → dosya_izni yalnız yonetici_mi() ile geçer;
+    // yalnizYonetici: yönetim panelinde atama düğmesi çıkmaz, kullanıcı ana sayfasında görünmez (kontrolcu 17.12).
+    // Dosya: SANTRAL APP/index.html (tam) KOPYASINA Alarko yaması (yeni programlar/alarko-kaynak/studio/uret-studio.mjs) — AHU Studio'ya dokunulmaz.
+    { id: 'alarko', yalnizYonetici: true, renk: '#d9480f', ad: 'AHU Studio · Alarko 39HQ', aciklama: 'AHU Studio’nun kendisi + Alarko 39HQ çıktısı: tasarımı Alarko modülüne çevirir; panel ve kapı DXF açınımları (gerçek Alarko şablonundan), malzeme Excel’i, sac yerleşimi ve profil kesimi.', dosyalar: { tek: 'araclar/alarko-studio.html' } },
   ]
 };
 // Eski adla okuyan kod için (yönetim sayfasının dosya listesi)

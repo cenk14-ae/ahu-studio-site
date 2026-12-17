@@ -245,7 +245,7 @@
     const acik = new Set(l.programlar || []);
     // Point Tema: aç/kapa = pt-cip (seçili: aria-pressed="true", tek vurgu rengi); program renkleri kullanılmaz
     return '<tr class="prog-satir" data-id="' + l.user_id + '"><td colspan="9"><span class="pt-not y-prog-ad">Programlar:</span>' +
-      A.PROGRAMLAR.map(p => '<button type="button" class="pt-cip prog' + (acik.has(p.id) ? ' acik' : '') + '" data-prog="' + kac(p.id) +
+      A.PROGRAMLAR.filter(p => !p.yalnizYonetici).map(p => '<button type="button" class="pt-cip prog' + (acik.has(p.id) ? ' acik' : '') + '" data-prog="' + kac(p.id) +
         '" aria-pressed="' + acik.has(p.id) + '" title="Aç/kapat — Kaydet ile yazılır">' + kac(p.ad) + '</button>').join('') +
       // ADMINCENK İZNİ (11.11.2026): AHU Studio'da 'admincenk' yazınca imalat modu (gerçek kapak yerleşimi) açılsın mı
       '<span class="pt-not y-prog-ad y-prog-ad-ara">AHU Studio:</span><button type="button" class="pt-cip prog' + (l.admin_kod ? ' acik' : '') +

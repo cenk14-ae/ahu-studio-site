@@ -521,7 +521,8 @@
     const prm = new URLSearchParams(location.search);
     // Görebildiği programlar: yönetici hepsini, kullanıcı yönetimde açılanları (d.programlar).
     // Asıl kapı depo kuralıdır (dosya_izni); bu süzgeç yalnız ekranda olmayanı göstermemek için.
-    const izinli = d.yonetici ? A.PROGRAMLAR : A.PROGRAMLAR.filter(p => (d.programlar || []).indexOf(p.id) >= 0);
+    // yalnizYonetici kartları (17.12.2026, alarko) kullanıcıya atanmış olsa bile gösterilmez — dosyası zaten katalog dışı
+    const izinli = d.yonetici ? A.PROGRAMLAR : A.PROGRAMLAR.filter(p => !p.yalnizYonetici && (d.programlar || []).indexOf(p.id) >= 0);
     if (!izinli.length) {
       $('lisans_baslik').textContent = 'Program atanmadı';
       $('lisans_metin').textContent = 'Lisansın geçerli ama henüz sana bir program açılmadı. Cenk Altınay ile iletişime geç.';

@@ -144,3 +144,9 @@ on conflict (id) do update set ad = excluded.ad, dosyalar = excluded.dosyalar;
 insert into public.programlar (id, ad, dosyalar) values
   ('smm', 'SMM Mekanik Tesisat Rehberi', '{araclar/smm-rehberi.html}')
 on conflict (id) do update set ad = excluded.ad, dosyalar = excluded.dosyalar;
+
+-- 19) 22.12.2026 — Filtre Seçim Aracı ve Punch CAM
+insert into public.programlar (id, ad, dosyalar) values
+  ('filtre', 'Filtre Seçim Aracı', '{araclar/filtre-secim-araci.html}'),
+  ('punch', 'Punch CAM', '{araclar/punch-cam.html}')
+on conflict (id) do update set ad = excluded.ad, dosyalar = excluded.dosyalar;

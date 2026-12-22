@@ -69,6 +69,9 @@ window.AHU_AYAR = {
     // yalnizYonetici: yönetim panelinde atama düğmesi çıkmaz, kullanıcı ana sayfasında görünmez (kontrolcu 17.12).
     // Dosya: SANTRAL APP/index.html (tam) KOPYASINA Alarko yaması (yeni programlar/alarko-kaynak/studio/uret-studio.mjs) — AHU Studio'ya dokunulmaz.
     { id: 'alarko', yalnizYonetici: true, renk: '#d9480f', ad: 'AHU Studio · Alarko 39HQ', aciklama: 'AHU Studio’nun kendisi + Alarko 39HQ çıktısı: tasarımı Alarko modülüne çevirir; panel ve kapı DXF açınımları (gerçek Alarko şablonundan), malzeme Excel’i, sac yerleşimi ve profil kesimi.', dosyalar: { tek: 'araclar/alarko-studio.html' } },
+    // 22.12.2026 — Filtre Seçim Aracı (Point Tema) ve Punch CAM (kendi görünümünde) — Cenk: «sitemize 2 yeni kart geliyor … temamızı sadece filter seçim aracına yap puncha yapma»
+    { id: 'filtre', renk: '#66d9e8', ad: 'Filtre Seçim Aracı', aciklama: 'Debi, tür ve sınıfa göre torba, kompakt, panel, HEPA ve karbon filtre seçimi: 592 / 610 modül yerleşimleri, kasaya sığma, kör panel, ön yüz hızı ve katalog basınç kaybı.', dosyalar: { tek: 'araclar/filtre-secim-araci.html' } },
+    { id: 'punch', renk: '#ff7a1a', ad: 'Punch CAM', aciklama: 'Durma TP63 punch için DXF’ten takım atama, sac yerleşimi ve stok, vuruş simülasyonu ve NC çıktısı.', dosyalar: { tek: 'araclar/punch-cam.html' } },
   ]
 };
 // Eski adla okuyan kod için (yönetim sayfasının dosya listesi)

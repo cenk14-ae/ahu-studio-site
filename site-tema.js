@@ -13,7 +13,7 @@
 (function () {
   'use strict';
   var SURUM = '20261203e';          // site-tema.css
-  var RENK_SURUM = '20261223a';     // site-renk.css — yönetim/yasal sayfalardaki <link> ile aynı damga
+  var RENK_SURUM = '20261223b';     // site-renk.css — yönetim/yasal sayfalardaki <link> ile aynı damga
   var TEMA_SURUM = '20261203a';     // tema/ dosyaları (03.12.2026: point-tema.css 1.4.1 okunurluk yaması) — yönetim/yasal sayfalarla aynı damga, tek önbellek
   var PT = window.PT;
   if (!PT) return;   // tema dosyası inemediyse site eski görünümüyle çalışmaya devam eder
@@ -42,9 +42,8 @@
 
   /* ---- RENK TEMASI (23.12.2026) — Cenk: «beğendiğim renklerin kodları … tema seçilebilir olsun» ------------------------
      Paletler Cenk'in «renk paleti» resimlerinden; değişkenler site-renk.css'te. Tercih 'pt-renk' (tarayıcıda, bütün sitede
-     ortak); boşsa özgün görünüm. Giriş kartı etkilenmez (.pt değildir). Hazır zemin fotoğrafı tarayıcıda palete çevrilir:
-     her noktanın IŞIKLILIĞI korunur, yalnız rengi paletten gelir → temanın yazı okunurluğu kuralları geçerli kalır.
-     Kullanıcının kendi fotoğrafına dokunulmaz. */
+     ortak); boşsa özgün görünüm. Giriş kartı etkilenmez (.pt değildir). Arka plan resmi renk
+     temalarında gösterilmez, zemin düz palet rengidir (Cenk: «arka plan resmini de kaldıralım»). */
   var RENKLER = {
     bakir: { ad: 'Bakır', r: ['#211b1a', '#382a28', '#60433d', '#916b60', '#c1a094', '#e8d8ce'] },
     orman: { ad: 'Orman', r: ['#17251f', '#344b3a', '#65745a', '#a6a078', '#d6c99a', '#f1ebdd'] },
@@ -58,46 +57,14 @@
     else document.documentElement.removeAttribute('data-pt-renk');
   }
   try { renkUygula(localStorage.getItem('pt-renk') || ''); } catch (e) {}
-  var zeminBellek = {};
-  function palettenGecir(im, renkler) {
-    var k = Math.min(1, 1920 / im.width), t = document.createElement('canvas');
-    t.width = Math.round(im.width * k); t.height = Math.round(im.height * k);
-    var c = t.getContext('2d'); c.drawImage(im, 0, 0, t.width, t.height);
-    var v = c.getImageData(0, 0, t.width, t.height), d = v.data, L = function (r) { return 0.2126 * r[0] + 0.7152 * r[1] + 0.0722 * r[2]; };
-    // Duraklar: siyah → 6 palet rengi → beyaz; her durağın yeri kendi ışıklılığı → sonuç ışıklılığı girdiyle aynı
-    var dur = [[0, 0, 0]].concat(renkler.map(function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }), [[255, 255, 255]]);
-    var tablo = new Uint8ClampedArray(256 * 3), j = 0;
-    for (var l = 0; l < 256; l++) {
-      while (j < dur.length - 2 && l > L(dur[j + 1])) j++;
-      var a = dur[j], b = dur[j + 1], o = Math.max(0, Math.min(1, (l - L(a)) / (L(b) - L(a))));
-      for (var q = 0; q < 3; q++) tablo[l * 3 + q] = a[q] + (b[q] - a[q]) * o;
-    }
-    for (var i = 0; i < d.length; i += 4) {
-      var s = Math.round(0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) * 3;
-      d[i] = tablo[s]; d[i + 1] = tablo[s + 1]; d[i + 2] = tablo[s + 2];
-    }
-    c.putImageData(v, 0, 0);
-    return t.toDataURL('image/jpeg', 0.86);
-  }
-  var ozgunGoster = PT.zemin._resimGoster, istek = 0;
-  PT.zemin._resimGoster = function (veri, tur) {
-    var z = this, ad = renkOku(), no = ++istek;
-    if (tur !== 'hazir' || !ad) return ozgunGoster.call(z, veri, tur);
-    if (zeminBellek[ad]) return ozgunGoster.call(z, zeminBellek[ad], tur);
-    z._tur = tur;
-    var im = new Image();
-    im.onload = function () {
-      var sonuc = veri;
-      try { sonuc = zeminBellek[ad] = palettenGecir(im, RENKLER[ad].r); } catch (e) { console.warn('Renk teması: zemin çevrilemedi', e); }
-      if (no === istek) ozgunGoster.call(z, sonuc, tur);   // bu arada başka renk / fotoğraf seçildiyse eskisi basılmaz
-    };
-    im.onerror = function () { if (no === istek) ozgunGoster.call(z, veri, tur); };
-    im.src = veri;
-  };
+  // Renk temasında plakalar dolu renktir; saydam cam kodları bozar → kip buzluda tutulur, kullanıcının cam tercihi silinmez
+  var ozgunCam = PT.cam.ayarla;
+  PT.cam.ayarla = function (ad, kaydetme) { return renkOku() ? ozgunCam.call(PT.cam, 'buzlu', true) : ozgunCam.call(PT.cam, ad, kaydetme); };
+  PT.cam.baslat();
   function renkSec(ad) {
     renkUygula(ad);
     try { if (renkOku()) localStorage.setItem('pt-renk', renkOku()); else localStorage.removeItem('pt-renk'); } catch (e) {}
-    if (PT.zemin._kutu && !PT.zemin.gorselVar() && PT.zemin.hazirVar()) PT.zemin._resimGoster(window.PT_ZEMIN_FOTO, 'hazir');
+    PT.cam.baslat();
     document.dispatchEvent(new CustomEvent('pt:tema', { detail: { tema: PT.tema.oku() } }));   // cam katmanı yeniden ölçsün
     renkIsaret();
   }
@@ -249,6 +216,7 @@
   if (PT.mercek && PT.mercek.uyandir) {
     var gercekUyandir = PT.mercek.uyandir;
     PT.mercek.uyandir = function () {
+      if (renkOku()) return;   // renk temasında arka plan resmi yok: görünmeyen katman çizilmez
       if (aktifZemin && !aktifZemin.getClientRects().length) return;
       return gercekUyandir.apply(this, arguments);
     };

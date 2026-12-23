@@ -1,5 +1,7 @@
-// KOZMİK ARKA PLAN MOTORU — giris-arka-plan.html'den alındı (08.10.2026), değiştirilmedi.
-// Giriş ekranının arkasında çalışır; program/ana sayfa açılınca index.html KozmikArkaPlan.duraklat() çağırır.
+// KOZMİK ARKA PLAN MOTORU — giris-arka-plan.html'den alındı (08.10.2026); ÇİZİM değiştirilmedi.
+// 23.12.2026 Cenk: «hepsinin arka planını giriş ekranındakini yapalım» → giriş ekranıyla birlikte ana sayfa, yönetim ve yasal
+// sayfalarda da çalışır (site-tema.js tuvali açık bölümün zeminine taşır); program açılınca index.js duraklat() çağırır.
+// Eklenen: duraklatılmışken sekme değişimi motoru yeniden başlatmaz (durakta); olc() = kare hızını yeniden ölç.
 (function () {
   'use strict';
 
@@ -366,6 +368,7 @@
   var dpr = Math.min(window.devicePixelRatio || 1, cfg.maksPikselOrani);
   var W = 0, H = 0;
   var proj = new Float32Array(16);
+  var durakta = false;   // duraklat() ile bilerek durduruldu (program açık)
   var calisiyor = false, rafId = 0, sonZaman = 0, zaman = 0;
 
   var azHareket = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
@@ -701,11 +704,11 @@
     hedefRot[1] = ny * 0.06;
   }, { passive: true });
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) durdur(); else baslat();
+    if (document.hidden) durdur(); else if (!durakta) baslat();
   });
   canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); durdur(); }, false);
   canvas.addEventListener('webglcontextrestored', function () {
-    try { if (glKur()) { boyutla(); baslat(); } } catch (err) { yedegeGec(err); }
+    try { if (glKur()) { boyutla(); if (!durakta) baslat(); } } catch (err) { yedegeGec(err); }
   }, false);
 
   function yedegeGec(err) {
@@ -729,8 +732,10 @@
       var p = sira.indexOf(id); if (p >= 0) st.idx = p;
       return true;
     },
-    duraklat: durdur,
-    oynat: baslat,
+    duraklat: function () { durakta = true; durdur(); },
+    oynat: function () { durakta = false; baslat(); },
+    // cam plakalı sayfaya geçince kare hızı yeniden ölçülür; yavaşsa kalite kendiliğinden düşer (yükselmez)
+    olc: function () { if (olcum.asama < 3) { olcum.kare = 0; olcum.sure = 0; olcum.bekle = 1.5; olcum.bitti = false; } },
     mod: function (m) { if (m === 'otomatik' || m === 'kaydirma') { cfg.mod = m; return true; } return false; },
     durum: function () {
       return { a: SAHNE_AD[st.a], b: SAHNE_AD[st.b], mix: +st.mix.toFixed(3), mod: cfg.mod,

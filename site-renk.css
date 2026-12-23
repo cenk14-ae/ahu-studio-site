@@ -1,49 +1,45 @@
-/* RENK TEMALARI + IŞIKLI ZEMİN (23.12.2026) — Cenk: «renk paleti … sitemizin tema renklerine uyarlayalım, tema seçilebilir olsun»
-   3. sürüm. Cenk sırayla: «arka plana filtre uygulamamalısın … renk kodunu da doğru uygulamadın» · «arka plan resmini de
-   kaldıralım» · «kar temasından da kaldır ancak bu haliyle derinlik kalmadı, şeffaflığı buz saydam gibi özellikleri de eklememişsin».
+/* RENK TEMALARI + KOZMİK ZEMİN (23.12.2026) — Cenk: «renk paleti … sitemizin tema renklerine uyarlayalım, tema seçilebilir olsun»
+   4. sürüm. Cenk sırayla: «arka plana filtre uygulamamalısın … renk kodunu da doğru uygulamadın» · «arka plan resmini de
+   kaldıralım» · «bu haliyle derinlik kalmadı, şeffaflığı buz saydam gibi özellikleri de eklememişsin» · «hepsinin arka
+   planını giriş ekranındakini yapalım».
    KURALLAR
-   · Arka plan RESMİ yok (Kar dahil). Zemin, Cenk'in palet resimlerindeki gibi: paletin kendi renginden yumuşak ışıklar ve üst
-     kenarı parlayan iki büyük yuvarlak plaka. Cam, arkasındaki bu ışığı buzlu / saydam gösterir → derinlik.
+   · Zemin her temada, koyuda da açıkta da GİRİŞ EKRANINDAKİ kozmik arka plandır (aynı tuval); üstüne renk filtresi / perde KONMAZ.
+     Tema rengi yalnız plakalardadır; cam, arkasındaki yıldızları buzlu / saydam gösterir → derinlik.
    · Kodlar resimlerde yazdığı gibi; koyudan açığa --rk-1 … --rk-6. Yeni ton üretilmez: her renk altı koddan biridir ya da onun
-     saydam hâlidir (arkasında yine aynı paletin rengi durur). Simge, düğme ve seçili öğenin üst yarısı tam koddur.
+     saydam hâlidir. Simge, düğme ve seçili öğenin üst yarısı tam koddur.
    · Kart plakası resimlerdeki gibi: üstte kendi rengi, aşağı doğru bir koyusu, üst kenarda ince ışık çizgisi, altında gölge.
    · Kullanıcı kendi zemin görselini seçerse o gösterilir. Durum renkleri (iyi / uyarı / hata) DEĞİŞMEZ.
    · backdrop-filter değeri var() ile YAZILMAZ (Safari). */
-:root[data-pt-renk="bakir"] { --rk-1: #211B1A; --rk-2: #382A28; --rk-3: #60433D; --rk-4: #916B60; --rk-5: #C1A094; --rk-6: #E8D8CE; --rk-bag: var(--rk-3); --rk-4-ustu: var(--rk-6); }
+:root[data-pt-renk="bakir"] { --rk-1: #211B1A; --rk-2: #382A28; --rk-3: #60433D; --rk-4: #916B60; --rk-5: #C1A094; --rk-6: #E8D8CE; --rk-bag: var(--rk-2); --rk-4-ustu: var(--rk-6); }
 :root[data-pt-renk="orman"] { --rk-1: #17251F; --rk-2: #344B3A; --rk-3: #65745A; --rk-4: #A6A078; --rk-5: #D6C99A; --rk-6: #F1EBDD; --rk-bag: var(--rk-2); --rk-4-ustu: var(--rk-1); }
-:root[data-pt-renk="bordo"] { --rk-1: #1D1015; --rk-2: #421B29; --rk-3: #702B40; --rk-4: #A64C61; --rk-5: #D28B96; --rk-6: #F1DDE0; --rk-bag: var(--rk-3); --rk-4-ustu: var(--rk-6); }
-:root[data-pt-renk="gece"] { --rk-1: #111522; --rk-2: #1E263B; --rk-3: #303D59; --rk-4: #536684; --rk-5: #98A9C4; --rk-6: #DCE3EF; --rk-bag: var(--rk-3); --rk-4-ustu: var(--rk-6); }
+:root[data-pt-renk="bordo"] { --rk-1: #1D1015; --rk-2: #421B29; --rk-3: #702B40; --rk-4: #A64C61; --rk-5: #D28B96; --rk-6: #F1DDE0; --rk-bag: var(--rk-2); --rk-4-ustu: var(--rk-6); }
+:root[data-pt-renk="gece"] { --rk-1: #111522; --rk-2: #1E263B; --rk-3: #303D59; --rk-4: #536684; --rk-5: #98A9C4; --rk-6: #DCE3EF; --rk-bag: var(--rk-2); --rk-4-ustu: var(--rk-6); }
 
-/* ---- Işıklı zemin: her temada (Kar kendi mavisiyle) ---- */
-:root { --is-1: #0a1017; --is-2: #0f1820; --is-plaka: #0d4674; --is-isik: #2f7db8; --is-kenar: #7fc6f2; }
-:root[data-pt-tema="acik"] { --is-1: #cfdce7; --is-2: #f7f9fb; --is-plaka: #b4c2ce; --is-isik: #8fd0f7; --is-kenar: #ffffff; }
-:root[data-pt-renk] { --is-1: var(--rk-1); --is-2: var(--rk-2); --is-plaka: var(--rk-3); --is-isik: var(--rk-4); --is-kenar: var(--rk-5); }
-:root[data-pt-renk][data-pt-tema="acik"] { --is-1: var(--rk-5); --is-2: var(--rk-6); --is-plaka: var(--rk-5); --is-isik: var(--rk-4); --is-kenar: var(--rk-6); }
 @media screen {
-.pt .pt-zemin:not([data-gorsel]), .pt-zemin:not([data-gorsel]) {
-  background:
-    radial-gradient(13vmax 11vmax at -3% 34%, color-mix(in srgb, var(--is-kenar) 80%, transparent), transparent 74%),
-    radial-gradient(40vmax 30vmax at -5% 34%, color-mix(in srgb, var(--is-isik) 78%, transparent), transparent 72%),
-    radial-gradient(48vmax 19vmax at 60% -6%, color-mix(in srgb, var(--is-isik) 74%, transparent), transparent 74%),
-    linear-gradient(165deg, var(--is-2), var(--is-1) 64%);
-}
-.pt-zemin:not([data-gorsel]) > * { display: none !important; }
-.pt-zemin:not([data-gorsel])::before, .pt-zemin:not([data-gorsel])::after {
-  content: ""; position: absolute; inset: auto; border-radius: 50%;
-  background: linear-gradient(180deg, var(--is-plaka), color-mix(in srgb, var(--is-plaka) 0%, transparent) 68%);
-  box-shadow: inset 0 2px 1px -.5px var(--is-kenar), 0 -16px 70px -18px var(--is-isik);
-}
-.pt-zemin:not([data-gorsel])::before { width: 76vmax; height: 76vmax; right: -19vmax; top: 24vh; }
-.pt-zemin:not([data-gorsel])::after { width: 54vmax; height: 54vmax; left: -9vmax; top: 58vh; }
+/* ---- Kozmik zemin: stil.css'teki giriş kuralının aynısı (yönetim ve yasal sayfalar stil.css yüklemez) ---- */
+.pt-zemin { background: #03040c; }
+.pt-zemin > :not(#kozmik-bg, .kozmik-perde, img) { display: none !important; }
+.pt-zemin:not([data-gorsel])::after { content: none; }
+.pt-zemin #kozmik-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; opacity: 1; transition: none; pointer-events: none;
+  background: radial-gradient(120% 70% at 50% 115%, rgba(30, 52, 150, .28) 0%, transparent 60%), radial-gradient(55% 45% at 82% 18%, rgba(110, 70, 230, .12) 0%, transparent 70%), #03040c; }
+.pt-zemin .kozmik-perde { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(3, 4, 12, .55) 0%, rgba(3, 4, 12, 0) 18%, rgba(3, 4, 12, 0) 80%, rgba(3, 4, 12, .55) 100%), radial-gradient(42% 30% at 50% 50%, rgba(3, 4, 12, .28) 0%, rgba(3, 4, 12, 0) 100%); }
+.pt-zemin[data-gorsel] :is(#kozmik-bg, .kozmik-perde), .pt-zemin :is(#kozmik-bg, .kozmik-perde)[hidden] { display: none; }
 
 /* Kar: cam aynı, altına derinlik gölgesi */
 :root:not([data-pt-renk]) :is(.pt-kart, .pt-ust, .pt-ray-ic) { box-shadow: inset 0 0 0 1px var(--pt-cizgi), inset 0 1px 0 var(--pt-parlak-kenar), 0 18px 34px -16px rgba(4, 10, 19, .85), 0 3px 8px -3px rgba(4, 10, 19, .5); }
 :root:not([data-pt-renk])[data-pt-tema="acik"] :is(.pt-kart, .pt-ust, .pt-ray-ic) { box-shadow: inset 0 0 0 1px var(--pt-cizgi), inset 0 1px 0 var(--pt-parlak-kenar), 0 18px 32px -18px rgba(14, 34, 52, .45), 0 3px 8px -4px rgba(14, 34, 52, .22); }
 
-/* ---- Koyu: cam 2 → 1, üst şerit 3, simge plakaları 5-6-4, düğme 5, yazı 6 ve 5 ---- */
+/* Kar açık: zemin koyu olduğu için beyaz cam biraz daha dolu, yazı bir ton koyu */
+:root:not([data-pt-renk])[data-pt-tema="acik"][data-pt-cam] { --pt-cam: rgba(255, 255, 255, .84); --pt-sivi: rgba(255, 255, 255, .80); }
+:root:not([data-pt-renk])[data-pt-tema="acik"][data-pt-cam="saydam"] { --pt-cam: rgba(255, 255, 255, .68); --pt-sivi: rgba(255, 255, 255, .68); --pt-murekkep-2: #1b2732; --pt-murekkep-3: #1b2732; --pt-vurgu: #0a3a61; }
+:root:not([data-pt-renk], [data-pt-tema="acik"])[data-pt-cam="saydam"] { --pt-cam: rgba(10, 17, 26, .48); }
+:root:not([data-pt-renk]) :is(.pt-hap-iyi, .pt-hap-uyari, .pt-hap-hata, .pt-hap-vurgu, .y-sil) { background: var(--pt-cam-dolu); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 40%, transparent); }
+
+/* ---- Koyu: cam 2, üst şerit 3, simge plakaları 5-6-4, düğme 5, yazı 6 ve 5 ---- */
 :root[data-pt-renk] {
   --pt-zemin: var(--rk-1); --pt-cam-dolu: var(--rk-2);
-  --pt-cam: linear-gradient(180deg, color-mix(in srgb, var(--rk-2) 84%, transparent), color-mix(in srgb, var(--rk-1) 60%, transparent)); --pt-sivi: color-mix(in srgb, var(--rk-2) 70%, transparent);
+  --pt-cam: linear-gradient(180deg, color-mix(in srgb, var(--rk-2) 90%, transparent), color-mix(in srgb, var(--rk-2) 66%, transparent)); --pt-sivi: color-mix(in srgb, var(--rk-2) 76%, transparent);
   --rk-serit: linear-gradient(180deg, color-mix(in srgb, var(--rk-3) 92%, transparent), color-mix(in srgb, var(--rk-3) 58%, transparent));
   --pt-cam-isik: linear-gradient(transparent, transparent); --pt-sivi-isik: linear-gradient(transparent, transparent);
   --pt-ortu-gorsel: color-mix(in srgb, var(--rk-1) 76%, transparent); --rk-perde: color-mix(in srgb, var(--rk-1) 62%, transparent);
@@ -56,14 +52,14 @@
   --rk-golge: 0 18px 34px -16px var(--rk-1), 0 3px 8px -3px color-mix(in srgb, var(--rk-1) 70%, transparent);
 }
 :root[data-pt-renk][data-pt-cam="saydam"] {
-  --pt-cam: linear-gradient(180deg, color-mix(in srgb, var(--rk-2) 42%, transparent), color-mix(in srgb, var(--rk-1) 38%, transparent)); --pt-sivi: color-mix(in srgb, var(--rk-2) 40%, transparent);
+  --pt-cam: linear-gradient(180deg, color-mix(in srgb, var(--rk-2) 66%, transparent), color-mix(in srgb, var(--rk-2) 44%, transparent)); --pt-sivi: color-mix(in srgb, var(--rk-2) 54%, transparent);
   --rk-serit: linear-gradient(180deg, color-mix(in srgb, var(--rk-3) 58%, transparent), color-mix(in srgb, var(--rk-3) 34%, transparent));
   --pt-cizgi: color-mix(in srgb, var(--rk-5) 34%, transparent); --pt-parlak-kenar: var(--rk-6); --pt-girdi-zemin: color-mix(in srgb, var(--rk-1) 62%, transparent); --pt-murekkep-3: var(--rk-6);
 }
 /* ---- Açık: cam 6, üst şerit ve ray 2, simge plakaları 4-3-1, düğme 2, yazı 1 ve 2 ---- */
 :root[data-pt-renk][data-pt-tema="acik"] {
   --pt-zemin: var(--rk-6); --pt-cam-dolu: var(--rk-6); --pt-ortu-gorsel: color-mix(in srgb, var(--rk-6) 76%, transparent);
-  --pt-cam: linear-gradient(180deg, color-mix(in srgb, var(--rk-6) 90%, transparent), color-mix(in srgb, var(--rk-6) 68%, transparent)); --pt-sivi: color-mix(in srgb, var(--rk-6) 70%, transparent);
+  --pt-cam: linear-gradient(180deg, color-mix(in srgb, var(--rk-6) 94%, transparent), color-mix(in srgb, var(--rk-6) 84%, transparent)); --pt-sivi: color-mix(in srgb, var(--rk-6) 84%, transparent);
   --rk-serit: linear-gradient(180deg, color-mix(in srgb, var(--rk-2) 88%, transparent), color-mix(in srgb, var(--rk-1) 86%, transparent));
   --pt-yuzey-1: color-mix(in srgb, var(--rk-6) 55%, transparent); --pt-yuzey-2: color-mix(in srgb, var(--rk-5) 62%, transparent); --pt-yuzey-3: var(--rk-5);
   --pt-cizgi: color-mix(in srgb, var(--rk-4) 34%, transparent); --pt-parlak-kenar: #fff; --pt-kenar-kontrol: var(--rk-3);
@@ -73,13 +69,15 @@
   --rk-golge: 0 18px 32px -18px color-mix(in srgb, var(--rk-1) 75%, transparent), 0 3px 8px -4px color-mix(in srgb, var(--rk-1) 40%, transparent);
 }
 :root[data-pt-renk][data-pt-tema="acik"][data-pt-cam="saydam"] {
-  --pt-cam: linear-gradient(180deg, color-mix(in srgb, var(--rk-6) 62%, transparent), color-mix(in srgb, var(--rk-6) 38%, transparent)); --pt-sivi: color-mix(in srgb, var(--rk-6) 44%, transparent);
+  --pt-cam: linear-gradient(180deg, color-mix(in srgb, var(--rk-6) 82%, transparent), color-mix(in srgb, var(--rk-6) 68%, transparent)); --pt-sivi: color-mix(in srgb, var(--rk-6) 72%, transparent); --pt-murekkep-2: var(--rk-1); --pt-murekkep-3: var(--rk-1); --pt-vurgu: var(--rk-1);
   --rk-serit: linear-gradient(180deg, color-mix(in srgb, var(--rk-2) 74%, transparent), color-mix(in srgb, var(--rk-1) 72%, transparent)); --pt-cizgi: color-mix(in srgb, var(--rk-6) 70%, transparent); --pt-girdi-zemin: color-mix(in srgb, var(--rk-6) 74%, transparent); --pt-hale-renk: transparent;
 }
 
-/* Cam süzgeci: yalnız bulanıklık + hafif doygunluk; karartma YOK (renk kodu kaymasın) */
-:root[data-pt-renk] :is(.pt-cam, .pt-kart, .pt-ust, .pt-ray-ic, .pt-cip, .pt-hap-cam, .pt-sivi) { -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); }
-:root[data-pt-renk][data-pt-cam="saydam"] :is(.pt-cam, .pt-kart, .pt-ust, .pt-ray-ic, .pt-cip, .pt-hap-cam, .pt-sivi) { -webkit-backdrop-filter: blur(5px) saturate(1.2); backdrop-filter: blur(5px) saturate(1.2); }
+/* Cam süzgeci: bulanıklık. Koyu plakanın ARKASI biraz kısılır: parlak yıldız halkası yazının altına gelince okunsun */
+:root[data-pt-renk] :is(.pt-cam, .pt-kart, .pt-ust, .pt-ray-ic, .pt-cip, .pt-hap-cam, .pt-sivi) { -webkit-backdrop-filter: blur(22px) brightness(.7) saturate(1.2); backdrop-filter: blur(22px) brightness(.7) saturate(1.2); }
+:root[data-pt-renk][data-pt-tema="acik"] :is(.pt-cam, .pt-kart, .pt-cip, .pt-hap-cam, .pt-sivi) { -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); }
+:root[data-pt-renk][data-pt-cam="saydam"] :is(.pt-cam, .pt-kart, .pt-ust, .pt-ray-ic, .pt-cip, .pt-hap-cam, .pt-sivi) { -webkit-backdrop-filter: blur(5px) brightness(.55); backdrop-filter: blur(5px) brightness(.55); }
+:root[data-pt-renk][data-pt-tema="acik"][data-pt-cam="saydam"] :is(.pt-cam, .pt-kart, .pt-cip, .pt-hap-cam, .pt-sivi) { -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
 :root[data-pt-renk] :is(.pt-kart, .pt-ust, .pt-ray-ic) { box-shadow: inset 0 1px 0 var(--pt-parlak-kenar), inset 0 0 0 1px var(--pt-cizgi), var(--rk-golge); }
 :root[data-pt-renk] :is(.pt-hap-vurgu, .mesaj.bilgi) { color: var(--pt-murekkep); }
 /* Durum yazıları (yeşil / sarı / kırmızı) cam üstünde solmasın: dolu zemin */

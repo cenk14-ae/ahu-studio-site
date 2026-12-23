@@ -4,7 +4,8 @@
    - Giriş kartı (#giris_sahne + kozmik arka plan) ESKİ görünümünde kalır; tema yalnız .pt taşıyan bölümlerde
      (ana sayfa, açılır pencereler, program menüsü, oturum perdesi) ve yönetim/yasal sayfalarda geçerlidir.
    - Zemin fotoğrafı KALKTI (23.12.2026, Cenk: «arka plan resmini de kaldıralım», «kar temasından da kaldır»): zemin
-     site-renk.css'teki ışıklı zemindir; tema/point-tema-zemin.js (~650 KB) artık hiçbir sayfada inmez.
+     GİRİŞ EKRANINDAKİ kozmik arka plandır (Cenk: «hepsinin arka planını giriş ekranındakini yapalım») — aynı tuval, filtresiz.
+     tema/point-tema-zemin.js (~650 KB) artık hiçbir sayfada inmez.
    - Tema tercihi (koyu/açık) PT.tema tarafından tarayıcıda saklanır; bütün sayfalarda aynıdır.
    - 02.12.2026 (2) Cenk: «siteye giriş yavaşlamış» — ölçüm: tema stilleri <head>'de ilk çizimi ~230 ms geciktiriyordu.
      index.html'de tema stil dosyaları artık BURADAN, sayfa çizildikten sonra eklenir (giriş kartı onları kullanmaz).
@@ -13,7 +14,7 @@
 (function () {
   'use strict';
   var SURUM = '20261203e';          // site-tema.css
-  var RENK_SURUM = '20261223c';     // site-renk.css — yönetim/yasal sayfalardaki <link> ile aynı damga
+  var RENK_SURUM = '20261223d';     // site-renk.css — yönetim/yasal sayfalardaki <link> ile aynı damga
   var TEMA_SURUM = '20261203a';     // tema/ dosyaları (03.12.2026: point-tema.css 1.4.1 okunurluk yaması) — yönetim/yasal sayfalarla aynı damga, tek önbellek
   var PT = window.PT;
   if (!PT) return;   // tema dosyası inemediyse site eski görünümüyle çalışmaya devam eder
@@ -43,7 +44,7 @@
   /* ---- RENK TEMASI (23.12.2026) — Cenk: «beğendiğim renklerin kodları … tema seçilebilir olsun» ------------------------
      Paletler Cenk'in «renk paleti» resimlerinden; değişkenler site-renk.css'te. Tercih 'pt-renk' (tarayıcıda, bütün sitede
      ortak); boşsa özgün görünüm. Giriş kartı etkilenmez (.pt değildir). Arka plan resmi yok:
-     zemin, site-renk.css'teki ışıklı zemindir (Cenk: «arka plan resmini de kaldıralım», «kar temasından da kaldır»). */
+     zemin, giriş ekranındaki kozmik arka plandır (Cenk: «hepsinin arka planını giriş ekranındakini yapalım»). */
   var RENKLER = {
     bakir: { ad: 'Bakır', r: ['#211b1a', '#382a28', '#60433d', '#916b60', '#c1a094', '#e8d8ce'] },
     orman: { ad: 'Orman', r: ['#17251f', '#344b3a', '#65745a', '#a6a078', '#d6c99a', '#f1ebdd'] },
@@ -208,7 +209,23 @@
     });
     PT.zemin._kutu = hedef; aktifZemin = hedef;
   }
+  // Girişteki kozmik arka plan (arka-plan.js, tek tuval) açık bölümün zeminine taşınır: animasyon kaldığı yerden sürer.
+  // Giriş ekranına dönüşte index.js arkaPlan(true) geri alır. Kullanıcı kendi görselini seçtiyse tuval durur.
+  function kozmikCalis() {
+    var K = window.KozmikArkaPlan, c = document.getElementById('kozmik-bg');
+    if (!K || !c || c.hidden || !c.closest('.pt-zemin')) return;
+    if (PT.zemin.gorselVar()) K.duraklat(); else { K.oynat(); if (K.olc) K.olc(); }
+  }
+  function kozmikTasi(kutu) {
+    var c = document.getElementById('kozmik-bg'), p = document.querySelector('.kozmik-perde');
+    if (!c) return;
+    if (c.parentNode !== kutu) { kutu.appendChild(c); if (p) kutu.appendChild(p); }
+    c.hidden = false; if (p) p.hidden = false;
+    kozmikCalis();
+  }
+  document.addEventListener('pt:zemin', kozmikCalis);
   function zeminKur(kutu) {
+    kozmikTasi(kutu);
     if (!zeminSozuKur) {
       aktifZemin = kutu;
       zeminSozuKur = Promise.resolve().then(function () {

@@ -66,9 +66,11 @@
     if (window.SiteTema) { SiteTema.ac(el); return; }
     document.addEventListener('DOMContentLoaded', function(){ if (window.SiteTema) SiteTema.ac(el); }, { once: true });
   }
-  // Arka plan yalnız giriş ekranında: program ya da ana sayfa açılınca GPU'yu boşa yormasın
+  // Arka plan (23.12.2026: bütün bölümlerde aynı — tuvali açık bölümün zeminine site-tema.js taşır). arkaPlan(true): giriş ekranına
+  // geri gelir; arkaPlan(false): durur ve gizlenir (program açıkken GPU'yu boşa yormasın; SiteTema.ac() yeniden başlatır)
   function arkaPlan(acik){
     const c = $('kozmik-bg'), p = document.querySelector('.kozmik-perde');
+    if (acik && c && c.parentNode !== document.body) { document.body.prepend(c); if (p) c.after(p); }
     if (c) c.hidden = !acik; if (p) p.hidden = !acik;
     try { if (window.KozmikArkaPlan) acik ? KozmikArkaPlan.oynat() : KozmikArkaPlan.duraklat(); } catch (e) {}
   }
@@ -426,7 +428,7 @@
   function ezKaldir(){
     EPOSTA_KILIT = false; BV_DOGRULANDI = true;
     clearInterval(ezSayac); $('ez_kod_gonder').textContent = 'Kod gönder'; $('ez_kod_gonder').disabled = false;
-    $('eposta_zorunlu').hidden = true; $('ez_kod').value = ''; ezMesaj('');
+    $('eposta_zorunlu').hidden = true; $('ez_kod').value = ''; ezMesaj(''); arkaPlan(true);   // altında giriş sahnesi var
     if (window.EtkinlikKaydi) try { EtkinlikKaydi.olay('E-postasını doğruladı'); } catch (e) {}
     const o = EZ_OTURUM; EZ_OTURUM = null;
     sb.auth.getSession().then(r => lisansaBak((r.data && r.data.session) || o), () => lisansaBak(o));
@@ -1067,7 +1069,7 @@
   // kullanıcı yalnız kendisine açılan programları (AHU'da kendi sürümü, tek düğme).
   function anaSayfa(oturum, d, izinli){
     // 02.12.2026 POINT TEMA (Cenk: «tasarım klasöründeki temayı tamamıyla bizim siteye uygula … sadece parola ile giriş
-    // ekranımız değişmesin»): ana sayfa artık kozmik arka planı değil temanın zeminini (karlı orman + sıvı cam) taşır;
+    // ekranımız değişmesin»): ana sayfa temanın cam plakalarını taşır (23.12.2026: arkasında yine girişteki kozmik arka plan);
     // kartların açılış hareketi temanın data-pt-acilis kaydırmasıdır (Efekt.giris opaklık animasyonu cam bulanıklığını bozar).
     $('ana_yonetim_bolum').hidden = !d.yonetici;
     $('ana_ray_yonetim').hidden = !d.yonetici;

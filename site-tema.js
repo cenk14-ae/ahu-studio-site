@@ -3,8 +3,8 @@
    sadece parola ile giriş ekranımız değişmesin».
    - Giriş kartı (#giris_sahne + kozmik arka plan) ESKİ görünümünde kalır; tema yalnız .pt taşıyan bölümlerde
      (ana sayfa, açılır pencereler, program menüsü, oturum perdesi) ve yönetim/yasal sayfalarda geçerlidir.
-   - Zemin fotoğrafı (tema/point-tema-zemin.js, ~650 KB) giriş ekranında İNMEZ; ana sayfa ilk açıldığında
-     yüklenir (CSP script-src 'self' — dış dosya). Yüklenemezse tema buz kristali çizimine düşer.
+   - Zemin fotoğrafı KALKTI (23.12.2026, Cenk: «arka plan resmini de kaldıralım», «kar temasından da kaldır»): zemin
+     site-renk.css'teki ışıklı zemindir; tema/point-tema-zemin.js (~650 KB) artık hiçbir sayfada inmez.
    - Tema tercihi (koyu/açık) PT.tema tarafından tarayıcıda saklanır; bütün sayfalarda aynıdır.
    - 02.12.2026 (2) Cenk: «siteye giriş yavaşlamış» — ölçüm: tema stilleri <head>'de ilk çizimi ~230 ms geciktiriyordu.
      index.html'de tema stil dosyaları artık BURADAN, sayfa çizildikten sonra eklenir (giriş kartı onları kullanmaz).
@@ -13,7 +13,7 @@
 (function () {
   'use strict';
   var SURUM = '20261203e';          // site-tema.css
-  var RENK_SURUM = '20261223b';     // site-renk.css — yönetim/yasal sayfalardaki <link> ile aynı damga
+  var RENK_SURUM = '20261223c';     // site-renk.css — yönetim/yasal sayfalardaki <link> ile aynı damga
   var TEMA_SURUM = '20261203a';     // tema/ dosyaları (03.12.2026: point-tema.css 1.4.1 okunurluk yaması) — yönetim/yasal sayfalarla aynı damga, tek önbellek
   var PT = window.PT;
   if (!PT) return;   // tema dosyası inemediyse site eski görünümüyle çalışmaya devam eder
@@ -42,8 +42,8 @@
 
   /* ---- RENK TEMASI (23.12.2026) — Cenk: «beğendiğim renklerin kodları … tema seçilebilir olsun» ------------------------
      Paletler Cenk'in «renk paleti» resimlerinden; değişkenler site-renk.css'te. Tercih 'pt-renk' (tarayıcıda, bütün sitede
-     ortak); boşsa özgün görünüm. Giriş kartı etkilenmez (.pt değildir). Arka plan resmi renk
-     temalarında gösterilmez, zemin düz palet rengidir (Cenk: «arka plan resmini de kaldıralım»). */
+     ortak); boşsa özgün görünüm. Giriş kartı etkilenmez (.pt değildir). Arka plan resmi yok:
+     zemin, site-renk.css'teki ışıklı zemindir (Cenk: «arka plan resmini de kaldıralım», «kar temasından da kaldır»). */
   var RENKLER = {
     bakir: { ad: 'Bakır', r: ['#211b1a', '#382a28', '#60433d', '#916b60', '#c1a094', '#e8d8ce'] },
     orman: { ad: 'Orman', r: ['#17251f', '#344b3a', '#65745a', '#a6a078', '#d6c99a', '#f1ebdd'] },
@@ -57,15 +57,16 @@
     else document.documentElement.removeAttribute('data-pt-renk');
   }
   try { renkUygula(localStorage.getItem('pt-renk') || ''); } catch (e) {}
-  // Renk temasında plakalar dolu renktir; saydam cam kodları bozar → kip buzluda tutulur, kullanıcının cam tercihi silinmez
-  var ozgunCam = PT.cam.ayarla;
-  PT.cam.ayarla = function (ad, kaydetme) { return renkOku() ? ozgunCam.call(PT.cam, 'buzlu', true) : ozgunCam.call(PT.cam, ad, kaydetme); };
-  PT.cam.baslat();
+  // Arka plan resmi yok (yalnız kullanıcı kendi görselini seçerse var): resmi çizen WebGL katmanı ve buz kristali çizimi
+  // kurulmaz; camın bükülme etkisi yerine CSS camı (buzlu / saydam) çalışır. Zemin.ciz yalnız «hazır» haberini verir.
+  PT.mercek = null;
+  PT.zemin.ciz = function () {
+    var z = this; if (!z._kutu) return;
+    setTimeout(function () { if (z._resim) return; z._kutu.setAttribute('data-hazir', ''); z._duyur(); }, 0);
+  };
   function renkSec(ad) {
     renkUygula(ad);
     try { if (renkOku()) localStorage.setItem('pt-renk', renkOku()); else localStorage.removeItem('pt-renk'); } catch (e) {}
-    PT.cam.baslat();
-    document.dispatchEvent(new CustomEvent('pt:tema', { detail: { tema: PT.tema.oku() } }));   // cam katmanı yeniden ölçsün
     renkIsaret();
   }
   var renkKutu = null, renkDugme = null;
@@ -117,20 +118,6 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') renkKapat(true); });
   window.addEventListener('resize', function () { renkKapat(); });
 
-  var zeminSozu = null;
-  function zeminYukle() {
-    if (zeminSozu) return zeminSozu;
-    zeminSozu = new Promise(function (bitti) {
-      if (PT.zemin.hazirVar()) { bitti(); return; }
-      var s = document.createElement('script');
-      s.src = 'tema/point-tema-zemin.js?v=20261202a';   // 03.12: yönetim/yasal sayfalarla aynı damga (650 KB tek önbellek)
-      s.onload = function () { bitti(); };
-      s.onerror = function () { console.warn('Point Tema: zemin fotoğrafı inemedi, çizim zemin kullanılıyor'); bitti(); };
-      document.head.appendChild(s);
-    });
-    return zeminSozu;
-  }
-
   // Tema düğmesi: koyudayken «Açık tema» (güneş), açıktayken «Koyu tema» (ay) yazar
   function temaDugmeleri() {
     var koyu = PT.tema.oku() !== 'acik';
@@ -164,11 +151,11 @@
   document.addEventListener('click', function (e) {
     if (e.target.closest && e.target.closest('#ana_cikis,#menu_cikis,#cikis,#ko_cikis,#ez_cikis,#oturum_cikis,#mfa_cikis,#acik_vazgec')) ogSil();
   }, true);
-  // Zemin düğmesi: kullanıcının kendi fotoğrafı varken «Hazır zemine dön», yokken «Zemin görseli»
+  // Zemin düğmesi: kullanıcının kendi fotoğrafı varken «Zemin görselini kaldır», yokken «Zemin görseli»
   function zeminDugmeleri() {
     var var_ = PT.zemin.gorselVar() || !!ogOku();
     Array.prototype.forEach.call(document.querySelectorAll('[data-site-zemin-dugme]'), function (d) {
-      (d.querySelector('span:not(.pt-simge)') || d).textContent = var_ ? 'Hazır zemine dön' : 'Zemin görseli';
+      (d.querySelector('span:not(.pt-simge)') || d).textContent = var_ ? 'Zemin görselini kaldır' : 'Zemin görseli';
     });
   }
   function dugmeler() { temaDugmeleri(); camDugmeleri(); zeminDugmeleri(); }
@@ -185,7 +172,7 @@
           if (!v && PT.zemin._resim) v = PT.zemin._resim.src;
           var tuttu = false; try { if (v) { sessionStorage.setItem(OG, v); tuttu = true; } } catch (e) {}
           zeminDugmeleri();
-          PT.bildirim(tuttu ? 'Zemin görseli değişti (bu sekme açık kaldıkça).' : 'Zemin görseli değişti; yenileyince hazır zemine döner.', { tur: 'iyi' });
+          PT.bildirim(tuttu ? 'Zemin görseli değişti (bu sekme açık kaldıkça).' : 'Zemin görseli değişti; yenileyince kalkar.', { tur: 'iyi' });
         }, function (hata) { PT.bildirim(hata.message, { tur: 'hata' }); });
       });
     }
@@ -199,7 +186,7 @@
     if (e.target.closest('[data-site-tema-dugme]')) PT.tema.degistir();
     else if (e.target.closest('[data-site-cam-dugme]')) PT.cam.degistir();
     else if (e.target.closest('[data-site-zemin-dugme]')) {
-      if (PT.zemin.gorselVar() || ogOku()) { ogSil(); PT.zemin.sifirla(); zeminDugmeleri(); PT.bildirim('Hazır zemine dönüldü.', { tur: 'iyi' }); }
+      if (PT.zemin.gorselVar() || ogOku()) { ogSil(); PT.zemin.sifirla(); zeminDugmeleri(); PT.bildirim('Zemin görseli kaldırıldı.', { tur: 'iyi' }); }
       else zeminSec();
     }
   });
@@ -207,21 +194,11 @@
   function hazir() { dugmeler(); oturumGorseli(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hazir); else hazir();
 
-  // PT.zemin TEK nesnedir (tek fotoğraf, tek WebGL tuvali). Sayfada birden çok tema bölümü var (ana sayfa, e-posta
+  // PT.zemin TEK nesnedir (kullanıcı görseli seçtiyse tek img). Sayfada birden çok tema bölümü var (ana sayfa, e-posta
   // doğrulama, oturum perdesi); hangisi açılırsa zeminin içeriği (img + tuvaller + durum öznitelikleri) onun
-  // .pt-zemin kutusuna TAŞINIR. Tuval DOM'da taşınınca WebGL bağlamı korunur; ikinci kurulum yapılmaz.
+  // .pt-zemin kutusuna TAŞINIR. İkinci kurulum yapılmaz.
   var zeminSozuKur = null, aktifZemin = null;
-  // Program açıkken zemin gizlidir: sıvı cam katmanı sayfadaki her DOM değişikliğinde (nabız, menü) uyanıp boşa
-  // çizmesin. Sarmalayıcı mercek KURULMADAN takılır (tema olay dinleyicileri uyandir'ı kurulumda yakalar).
-  if (PT.mercek && PT.mercek.uyandir) {
-    var gercekUyandir = PT.mercek.uyandir;
-    PT.mercek.uyandir = function () {
-      if (renkOku()) return;   // renk temasında arka plan resmi yok: görünmeyen katman çizilmez
-      if (aktifZemin && !aktifZemin.getClientRects().length) return;
-      return gercekUyandir.apply(this, arguments);
-    };
-  }
-  var ZEMIN_OZ = ['data-gorsel', 'data-hazir', 'data-gl'];
+  var ZEMIN_OZ = ['data-gorsel', 'data-hazir'];
   function zeminTasi(hedef) {
     if (!aktifZemin || aktifZemin === hedef) return;
     while (aktifZemin.firstChild) hedef.appendChild(aktifZemin.firstChild);
@@ -230,13 +207,11 @@
       aktifZemin.removeAttribute(a);
     });
     PT.zemin._kutu = hedef; aktifZemin = hedef;
-    if (PT.mercek) PT.mercek._kutu = hedef;   // WebGL bağlamı düşerse data-gl doğru kutudan silinsin
-    try { window.dispatchEvent(new Event('resize')); } catch (e) {}   // sıvı cam katmanı yeniden çizsin
   }
   function zeminKur(kutu) {
     if (!zeminSozuKur) {
       aktifZemin = kutu;
-      zeminSozuKur = zeminYukle().then(function () {
+      zeminSozuKur = Promise.resolve().then(function () {
         try { PT.zemin.kur(aktifZemin); oturumGorseli(); } catch (e) { console.warn('Point Tema zemin', e); }
       });
       return;
@@ -244,7 +219,7 @@
     zeminSozuKur.then(function () { zeminTasi(kutu); });
   }
 
-  // AÇILIŞ: [data-site-acilis] kapsayıcısının çocukları (kartlar) zemin fotoğrafı hazır olunca (en geç 0,5 sn) temanın
+  // AÇILIŞ: [data-site-acilis] kapsayıcısının çocukları (kartlar) zemin hazır olunca (en geç 0,5 sn) temanın
   // kayma hareketiyle (data-pt-acilis) sırayla süzülür; o ana kadar görünmez (visibility — cam bozulmasın diye opacity değil).
   // Hareket yalnız ilk gösterimde; 1,5 sn sonra data-pt-acilis kalkar — sürükle-sırala kartı DOM'da taşıyınca animasyon
   // yeniden başlayıp kart titremesin (kontrolcü bulgusu, 02.12.2026).

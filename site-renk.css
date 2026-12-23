@@ -1,0 +1,54 @@
+/* ---- RENK TEMALARI (23.12.2026) — Cenk: «renk paleti … sitemizin tema renklerine uyarlayalım, tema seçilebilir olsun» ----
+   Altışar renk Cenk'in «renk paleti» resimlerinden (koyudan açığa --rk-1 … --rk-6). <html data-pt-renk="…"> yoksa özgün
+   Point Tema. Açık/koyu ve buzlu/saydam ayrımı renk temasında da sürer. Durum renkleri (iyi / uyarı / hata) DEĞİŞMEZ.
+   --rk-a = açık temanın vurgusu. Zemin fotoğrafını aynı renklere site-tema.js çevirir (ışıklılık korunur). */
+:root[data-pt-renk="bakir"] { --rk-1: 33, 27, 26; --rk-2: 56, 42, 40; --rk-3: 96, 67, 61; --rk-4: 145, 107, 96; --rk-5: 193, 160, 148; --rk-6: 232, 216, 206; --rk-a: var(--rk-3); }
+:root[data-pt-renk="orman"] { --rk-1: 23, 37, 31; --rk-2: 52, 75, 58; --rk-3: 101, 116, 90; --rk-4: 166, 160, 120; --rk-5: 214, 201, 154; --rk-6: 241, 235, 221; --rk-a: var(--rk-2); }
+:root[data-pt-renk="bordo"] { --rk-1: 29, 16, 21; --rk-2: 66, 27, 41; --rk-3: 112, 43, 64; --rk-4: 166, 76, 97; --rk-5: 210, 139, 150; --rk-6: 241, 221, 224; --rk-a: var(--rk-3); }
+:root[data-pt-renk="gece"] { --rk-1: 17, 21, 34; --rk-2: 30, 38, 59; --rk-3: 48, 61, 89; --rk-4: 83, 102, 132; --rk-5: 152, 169, 196; --rk-6: 220, 227, 239; --rk-a: var(--rk-3); }
+@media screen {
+:root[data-pt-renk] {
+  --pt-zemin: rgb(var(--rk-1)); --pt-cam-dolu: color-mix(in srgb, rgb(var(--rk-1)) 72%, rgb(var(--rk-2)));
+  --pt-ortu-alt: rgba(var(--rk-1), .28); --pt-ortu-gorsel: rgba(var(--rk-1), .42);
+  --pt-ortu-hazir: linear-gradient(180deg, rgba(var(--rk-1), .10) 30%, rgba(var(--rk-1), .34) 100%);
+  --pt-cam: rgba(var(--rk-1), .66); --pt-sivi: rgba(var(--rk-1), .46);
+  --pt-sivi-vurgu: rgba(var(--rk-2), .62);
+  --pt-murekkep: color-mix(in srgb, rgb(var(--rk-6)) 60%, #fff);
+  --pt-murekkep-2: color-mix(in srgb, rgb(var(--rk-6)) 88%, rgb(var(--rk-5)));
+  --pt-murekkep-3: color-mix(in srgb, rgb(var(--rk-6)) 60%, rgb(var(--rk-5)));
+  --pt-kenar-kontrol: color-mix(in srgb, rgb(var(--rk-5)) 80%, rgb(var(--rk-4)));
+  --pt-vurgu: color-mix(in srgb, rgb(var(--rk-5)) 82%, #fff); --pt-vurgu-dolgu: rgb(var(--rk-5)); --pt-vurgu-ustu: rgb(var(--rk-1));
+  --pt-vurgu-derin: rgb(var(--rk-4)); --pt-vurgu-yumusak: rgba(var(--rk-5), .17); --pt-odak: rgba(var(--rk-5), .55); --pt-isima: rgba(var(--rk-5), .55);
+  --pt-grafik-notr: rgb(var(--rk-4)); --pt-cubuk-notr: rgb(var(--rk-5));
+}
+:root[data-pt-renk][data-pt-cam="saydam"] { --pt-cam: rgba(var(--rk-1), .42); --pt-sivi: rgba(var(--rk-1), .34); --pt-murekkep-3: var(--pt-murekkep-2); }
+:root[data-pt-renk][data-pt-tema="acik"] {
+  --pt-zemin: rgb(var(--rk-6)); --pt-cam-dolu: color-mix(in srgb, rgb(var(--rk-6)) 34%, #fff);
+  --pt-ortu-alt: rgba(var(--rk-6), .12); --pt-ortu-gorsel: rgba(var(--rk-6), .72);
+  --pt-ortu-hazir: linear-gradient(180deg, rgba(var(--rk-6), .46), rgba(var(--rk-6), .60));
+  --pt-cam: color-mix(in srgb, rgba(var(--rk-6), .74) 40%, rgba(255, 255, 255, .74)); --pt-sivi: rgba(255, 255, 255, .42);
+  --pt-sivi-ic-2: rgba(var(--rk-1), .07); --pt-sivi-ic-3: rgba(var(--rk-1), .12); --pt-sivi-ic-kenar: inset 0 0 0 1px rgba(var(--rk-1), .10);
+  --pt-sivi-vurgu: color-mix(in srgb, rgba(var(--rk-6), .85) 70%, rgba(255, 255, 255, .85));
+  --pt-yuzey-1: rgba(var(--rk-1), .045); --pt-yuzey-2: rgba(var(--rk-1), .08); --pt-yuzey-3: rgba(var(--rk-1), .13); --pt-cizgi: rgba(var(--rk-1), .11);
+  --pt-murekkep: rgb(var(--rk-1)); --pt-murekkep-2: color-mix(in srgb, rgb(var(--rk-1)) 78%, rgb(var(--rk-3)));
+  --pt-murekkep-3: color-mix(in srgb, rgb(var(--rk-1)) 55%, rgb(var(--rk-3)));
+  --pt-kenar-kontrol: color-mix(in srgb, rgb(var(--rk-3)) 60%, rgb(var(--rk-4)));
+  --pt-vurgu: rgb(var(--rk-a)); --pt-vurgu-dolgu: rgb(var(--rk-a)); --pt-vurgu-ustu: #fff; --pt-vurgu-derin: rgb(var(--rk-2));
+  --pt-vurgu-yumusak: rgba(var(--rk-a), .12); --pt-odak: rgba(var(--rk-a), .50); --pt-isima: rgba(var(--rk-a), .30);
+}
+:root[data-pt-renk][data-pt-tema="acik"][data-pt-cam="saydam"] { --pt-cam: rgba(255, 255, 255, .46); --pt-sivi: rgba(255, 255, 255, .38); --pt-murekkep-3: var(--pt-murekkep-2); }
+}
+/* Özgün koyu zeminin mavi çekimi (yalnız WebGL katmanı) palet renklerini bozmasın */
+:root[data-pt-renk][data-pt-zemin="hazir"]:not([data-pt-tema="acik"]) .pt-zemin { --pt-zemin-kazanc: .78 .78 .78; --pt-zemin-kaldir: 0 0 0; }
+
+/* Renk teması seçici */
+.site-renk { position: fixed; z-index: 500; box-sizing: border-box; font: 400 var(--pt-y-m)/1.45 var(--pt-yazi); width: 236px; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); overflow: auto; padding: 8px;
+  border-radius: var(--pt-r-kart); background: var(--pt-cam-dolu); color: var(--pt-murekkep); box-shadow: inset 0 0 0 1px var(--pt-cizgi), var(--pt-golge-yuksek); }
+.site-renk[hidden] { display: none; }
+.site-renk button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 10px; border: 0; border-radius: var(--pt-r-kontrol);
+  background: none; color: inherit; font: inherit; font-size: var(--pt-y-s); text-align: left; cursor: pointer; }
+.site-renk button:hover { background: var(--pt-yuzey-2); }
+.site-renk button[aria-checked="true"] { background: var(--pt-vurgu-yumusak); font-weight: 600; }
+.site-renk button[aria-checked="true"]::after { content: "✓"; margin-left: auto; color: var(--pt-vurgu); }
+.site-renk-ornek { flex: none; display: flex; width: 66px; height: 24px; border-radius: var(--pt-r-hap); overflow: hidden; box-shadow: 0 0 0 1px var(--pt-cizgi); }
+.site-renk-ornek i { flex: 1; }

@@ -13,6 +13,7 @@
 (function () {
   'use strict';
   var SURUM = '20261203e';          // site-tema.css
+  var RENK_SURUM = '20261223a';     // site-renk.css — yönetim/yasal sayfalardaki <link> ile aynı damga
   var TEMA_SURUM = '20261203a';     // tema/ dosyaları (03.12.2026: point-tema.css 1.4.1 okunurluk yaması) — yönetim/yasal sayfalarla aynı damga, tek önbellek
   var PT = window.PT;
   if (!PT) return;   // tema dosyası inemediyse site eski görünümüyle çalışmaya devam eder
@@ -25,10 +26,10 @@
   if (document.getElementById('giris_sahne') && !document.querySelector('link[data-site-tema]')) {
     var bekle = document.createElement('style'); bekle.textContent = '.pt{visibility:hidden!important}';
     document.head.appendChild(bekle);
-    var kalan = 2;
+    var kalan = 3;
     var biri = function () { if (--kalan <= 0 && bekle.parentNode) bekle.parentNode.removeChild(bekle); };
     setTimeout(function () { kalan = 0; biri(); }, 5000);
-    [['tema/point-tema.css', TEMA_SURUM], ['site-tema.css', SURUM]].forEach(function (h) {
+    [['tema/point-tema.css', TEMA_SURUM], ['site-tema.css', SURUM], ['site-renk.css', RENK_SURUM]].forEach(function (h) {
       var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h[0] + '?v=' + h[1]; l.setAttribute('data-site-tema', '');
       l.onload = biri; l.onerror = biri;
       document.head.appendChild(l);
@@ -38,6 +39,116 @@
   function simgeler(kok) { try { PT.simgeleriKur(kok); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { simgeler(); });
   else simgeler();
+
+  /* ---- RENK TEMASI (23.12.2026) — Cenk: «beğendiğim renklerin kodları … tema seçilebilir olsun» ------------------------
+     Paletler Cenk'in «renk paleti» resimlerinden; değişkenler site-renk.css'te. Tercih 'pt-renk' (tarayıcıda, bütün sitede
+     ortak); boşsa özgün görünüm. Giriş kartı etkilenmez (.pt değildir). Hazır zemin fotoğrafı tarayıcıda palete çevrilir:
+     her noktanın IŞIKLILIĞI korunur, yalnız rengi paletten gelir → temanın yazı okunurluğu kuralları geçerli kalır.
+     Kullanıcının kendi fotoğrafına dokunulmaz. */
+  var RENKLER = {
+    bakir: { ad: 'Bakır', r: ['#211b1a', '#382a28', '#60433d', '#916b60', '#c1a094', '#e8d8ce'] },
+    orman: { ad: 'Orman', r: ['#17251f', '#344b3a', '#65745a', '#a6a078', '#d6c99a', '#f1ebdd'] },
+    bordo: { ad: 'Bordo', r: ['#1d1015', '#421b29', '#702b40', '#a64c61', '#d28b96', '#f1dde0'] },
+    gece: { ad: 'Gece mavisi', r: ['#111522', '#1e263b', '#303d59', '#536684', '#98a9c4', '#dce3ef'] }
+  };
+  var OZGUN = { ad: 'Kar (özgün)', r: ['#0a1017', '#0f1820', '#2f7db8', '#7fc6f2', '#b4c2ce', '#eaf1f6'] };
+  function renkOku() { var k = document.documentElement.getAttribute('data-pt-renk') || ''; return RENKLER.hasOwnProperty(k) ? k : ''; }
+  function renkUygula(ad) {
+    if (RENKLER.hasOwnProperty(ad)) document.documentElement.setAttribute('data-pt-renk', ad);
+    else document.documentElement.removeAttribute('data-pt-renk');
+  }
+  try { renkUygula(localStorage.getItem('pt-renk') || ''); } catch (e) {}
+  var zeminBellek = {};
+  function palettenGecir(im, renkler) {
+    var k = Math.min(1, 1920 / im.width), t = document.createElement('canvas');
+    t.width = Math.round(im.width * k); t.height = Math.round(im.height * k);
+    var c = t.getContext('2d'); c.drawImage(im, 0, 0, t.width, t.height);
+    var v = c.getImageData(0, 0, t.width, t.height), d = v.data, L = function (r) { return 0.2126 * r[0] + 0.7152 * r[1] + 0.0722 * r[2]; };
+    // Duraklar: siyah → 6 palet rengi → beyaz; her durağın yeri kendi ışıklılığı → sonuç ışıklılığı girdiyle aynı
+    var dur = [[0, 0, 0]].concat(renkler.map(function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }), [[255, 255, 255]]);
+    var tablo = new Uint8ClampedArray(256 * 3), j = 0;
+    for (var l = 0; l < 256; l++) {
+      while (j < dur.length - 2 && l > L(dur[j + 1])) j++;
+      var a = dur[j], b = dur[j + 1], o = Math.max(0, Math.min(1, (l - L(a)) / (L(b) - L(a))));
+      for (var q = 0; q < 3; q++) tablo[l * 3 + q] = a[q] + (b[q] - a[q]) * o;
+    }
+    for (var i = 0; i < d.length; i += 4) {
+      var s = Math.round(0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) * 3;
+      d[i] = tablo[s]; d[i + 1] = tablo[s + 1]; d[i + 2] = tablo[s + 2];
+    }
+    c.putImageData(v, 0, 0);
+    return t.toDataURL('image/jpeg', 0.86);
+  }
+  var ozgunGoster = PT.zemin._resimGoster, istek = 0;
+  PT.zemin._resimGoster = function (veri, tur) {
+    var z = this, ad = renkOku(), no = ++istek;
+    if (tur !== 'hazir' || !ad) return ozgunGoster.call(z, veri, tur);
+    if (zeminBellek[ad]) return ozgunGoster.call(z, zeminBellek[ad], tur);
+    z._tur = tur;
+    var im = new Image();
+    im.onload = function () {
+      var sonuc = veri;
+      try { sonuc = zeminBellek[ad] = palettenGecir(im, RENKLER[ad].r); } catch (e) { console.warn('Renk teması: zemin çevrilemedi', e); }
+      if (no === istek) ozgunGoster.call(z, sonuc, tur);   // bu arada başka renk / fotoğraf seçildiyse eskisi basılmaz
+    };
+    im.onerror = function () { if (no === istek) ozgunGoster.call(z, veri, tur); };
+    im.src = veri;
+  };
+  function renkSec(ad) {
+    renkUygula(ad);
+    try { if (renkOku()) localStorage.setItem('pt-renk', renkOku()); else localStorage.removeItem('pt-renk'); } catch (e) {}
+    if (PT.zemin._kutu && !PT.zemin.gorselVar() && PT.zemin.hazirVar()) PT.zemin._resimGoster(window.PT_ZEMIN_FOTO, 'hazir');
+    document.dispatchEvent(new CustomEvent('pt:tema', { detail: { tema: PT.tema.oku() } }));   // cam katmanı yeniden ölçsün
+    renkIsaret();
+  }
+  var renkKutu = null, renkDugme = null;
+  function renkIsaret() {
+    if (!renkKutu) return;
+    Array.prototype.forEach.call(renkKutu.children, function (b) {
+      var s = b.getAttribute('data-renk') === renkOku(); b.setAttribute('aria-checked', s ? 'true' : 'false'); b.tabIndex = s ? 0 : -1;
+    });
+  }
+  function renkKapat(odak) { if (!renkKutu || renkKutu.hidden) return; renkKutu.hidden = true; renkDugme.setAttribute('aria-expanded', 'false'); if (odak) renkDugme.focus(); }
+  function renkAc(d) {
+    if (!renkKutu) {
+      renkKutu = document.createElement('div'); renkKutu.className = 'site-renk'; renkKutu.hidden = true;
+      renkKutu.setAttribute('role', 'radiogroup'); renkKutu.setAttribute('aria-label', 'Renk teması');
+      [''].concat(Object.keys(RENKLER)).forEach(function (k) {
+        var t = k ? RENKLER[k] : OZGUN, b = document.createElement('button'), o = document.createElement('span'), y = document.createElement('span');
+        b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('data-renk', k); o.className = 'site-renk-ornek'; o.setAttribute('aria-hidden', 'true');
+        t.r.forEach(function (h) { var i = document.createElement('i'); i.style.background = h; o.appendChild(i); });
+        y.textContent = t.ad; b.appendChild(o); b.appendChild(y); renkKutu.appendChild(b);
+        b.addEventListener('click', function () { renkSec(k); });
+      });
+      renkKutu.addEventListener('keydown', function (e) {
+        var y = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0; if (!y) return;
+        e.preventDefault(); var L = Array.prototype.slice.call(renkKutu.children), n = L[(L.indexOf(document.activeElement) + y + L.length) % L.length];
+        renkSec(n.getAttribute('data-renk')); n.focus();
+      });
+    }
+    document.body.appendChild(renkKutu);   // gövdenin sonunda: çerez bandı ve pencerelerin üstünde kalır
+    renkDugme = d; var r = d.getBoundingClientRect(); renkIsaret(); renkKutu.hidden = false; d.setAttribute('aria-expanded', 'true');
+    // Düğmenin yanında (ray) ya da altında; ekran dışına taşmaz
+    var g = renkKutu.offsetWidth, h = renkKutu.offsetHeight, ray = d.classList.contains('pt-ray-oge') && r.right + g + 20 < innerWidth;
+    renkKutu.style.left = Math.max(12, Math.min(innerWidth - g - 12, ray ? r.right + 12 : r.left)) + 'px';
+    renkKutu.style.top = Math.max(12, Math.min(innerHeight - h - 12, ray ? r.top - 60 : r.bottom + 8)) + 'px';
+    var s = renkKutu.querySelector('[aria-checked="true"]'); if (s) s.focus({ preventScroll: true });
+  }
+  // Düğme, her sayfadaki açık/koyu tema düğmesinin hemen önüne konur (ana sayfa, yönetim, yasal sayfalar)
+  function renkDugmeleri() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-site-tema-dugme],[data-yasal-tema],.pt-ray #tema'), function (t) {
+      if (t.previousElementSibling && t.previousElementSibling.hasAttribute('data-site-renk-dugme')) return;
+      var d = document.createElement('button'), y = document.createElement('span'); d.type = 'button'; d.className = t.className; y.textContent = 'Renk teması';
+      d.setAttribute('data-site-renk-dugme', ''); d.setAttribute('data-pt-simge', 'damla'); d.setAttribute('aria-expanded', 'false'); d.appendChild(y);
+      t.parentNode.insertBefore(d, t);
+      d.addEventListener('click', function () { var acik = renkKutu && !renkKutu.hidden && renkDugme === d; renkKapat(); if (!acik) renkAc(d); });
+    });
+    simgeler();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renkDugmeleri); else renkDugmeleri();
+  document.addEventListener('click', function (e) { if (e.target.closest && !e.target.closest('.site-renk,[data-site-renk-dugme]')) renkKapat(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') renkKapat(true); });
+  window.addEventListener('resize', function () { renkKapat(); });
 
   var zeminSozu = null;
   function zeminYukle() {

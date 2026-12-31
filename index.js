@@ -549,9 +549,7 @@
     ANTET_AD = d.ad || '';
     DEMO = !!d.demo && !d.yonetici;
     $('menu_basvuru').hidden = !DEMO;
-    // tam lisans ?surum=sade ile sade sürümü de açabilir
-    const surum = (d.surum === 'tam' && prm.get('surum') !== 'sade') ? 'tam' : 'sade';
-    let dosyaAdi = program.dosyalar[surum] || program.dosyalar.tam || program.dosyalar.sade || Object.values(program.dosyalar)[0];
+    let dosyaAdi = program.dosyalar.tam || Object.values(program.dosyalar)[0];
     // Yönetici ?deneme=ince ile yeni sürümü canlıya almadan dener (depo bu adları yalnız yöneticiye verir)
     if (d.yonetici && prm.get('deneme') === 'ince' && program.id === 'ahu') dosyaAdi = dosyaAdi.replace(/\.html$/, '-ince.html');
     $('lisans_baslik').textContent = 'Hoş geldin';
@@ -597,7 +595,7 @@
       sekmeSimgesi(program);
       f.title = program.ad;
       acik = true;
-      if (window.EtkinlikKaydi) EtkinlikKaydi.baslat({ sb, program: program.id + (surum === 'sade' && program.dosyalar.sade ? ':sade' : '') });
+      if (window.EtkinlikKaydi) EtkinlikKaydi.baslat({ sb, program: program.id });
       donemselKontrol();
     } catch (e) {
       if (no !== ACILIS_NO) return;   // iptal edilmiş açılış: hata ekranı gösterilmez
@@ -778,7 +776,7 @@
     }
     $('bv_gonder').disabled = true;
     const { data, error } = await sb.rpc('lisans_basvur', { ad: $('bv_ad').value, firma: $('bv_firma').value,
-      telefon: $('bv_tel').value, surum: $('bv_surum').value, mesaj: $('bv_not').value,
+      telefon: $('bv_tel').value, surum: 'tam', mesaj: $('bv_not').value,
       kod: BV_DOGRULANDI ? null : $('bv_kod').value.trim() });
     if (error) { bvMesaj(hataMetni(error), 'hata'); $('bv_gonder').disabled = false; return; }
     if (data && data.hata) {
@@ -1064,7 +1062,7 @@
     })();
   }
 
-  // Ana sayfa: her program bir kart. Yönetici hepsini + tam/sade seçimini + yönetimi görür;
+  // Ana sayfa: her program bir kart. Yönetici hepsini + yönetimi görür;
   // kullanıcı yalnız kendisine açılan programları (AHU'da kendi sürümü, tek düğme).
   function anaSayfa(oturum, d, izinli){
     // 02.12.2026 POINT TEMA (Cenk: «tasarım klasöründeki temayı tamamıyla bizim siteye uygula … sadece parola ile giriş
@@ -1153,11 +1151,8 @@
   // Kart HTML'i (program) — ana sayfada ve grup penceresinde aynı
   const kacH = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function programKartHtml(p, d, grupta){
-    const surumler = d.yonetici ? Object.keys(p.dosyalar) : [Object.keys(p.dosyalar)[0]];
-    const href = '?ac=' + encodeURIComponent(p.id) + (surumler.length > 1 ? '&surum=' + surumler[0] : '');
-    const diger = surumler.slice(1).map(s => '<span class="pkart-surum" role="link" tabindex="0" data-href="?ac=' + encodeURIComponent(p.id) + '&surum=' + s + '">' +
-      (s === 'sade' ? 'sade sürüm' : kacH(s)) + ' →</span>').join('');
-    return '<a class="pkart pkart-tik pt-kart" data-id="' + kacH(p.id) + '" href="' + href + '">' + diger +
+    const href = '?ac=' + encodeURIComponent(p.id);
+    return '<a class="pkart pkart-tik pt-kart" data-id="' + kacH(p.id) + '" href="' + href + '">' +
       (grupta ? '<button type="button" class="grup-cikar" data-cikar="' + kacH(p.id) + '" title="Gruptan çıkar" aria-label="' + kacH(p.ad) + ': gruptan çıkar">−</button>' : '') +
       (function () { const f = FAV.liste.indexOf(p.id) >= 0; return '<span class="pkart-yildiz" role="button" tabindex="-1" aria-pressed="' + f + '" title="Favorilere ekle / çıkar">' + (f ? '★' : '☆') + '</span>'; })() +
       ikonHtml(p) + '<b>' + kacH(p.ad) + '</b><span class="ufak">' + kacH(p.aciklama || '') + '</span></a>';

@@ -13,13 +13,13 @@ window.AHU_AYAR = {
 
   // PROGRAMLAR — renk = kartın ve sekme simgesinin rengi; simge ikonlar.js'te (anahtar = id).
   // yöneticinin ana sayfasında birer kart olur. İlki varsayılandır:
-  // Pro/Normal kullanıcı girişte DOĞRUDAN onu açar (rolüne göre tam ya da sade).
+  // Pro/Normal kullanıcı girişte DOĞRUDAN onu açar (AHU Studio; sade sürüm 31.12.2026'da siteden kaldırıldı).
   // Yeni program eklerken: dosyayı Yönetim → Program dosyaları'ndan yükle, buraya bir
   // satır ekle ve kullanıcıların da açabilmesi gerekiyorsa supabase/kurulum.sql'deki
   // dosya_izni() fonksiyonuna dosya adını ekle (eklenmezse yalnız yönetici açar).
   PROGRAMLAR: [
     { id: 'ahu', renk: '#4d8dff', ad: 'AHU Studio', aciklama: 'Klima santrali panel konfigüratörü: 3B tasarım, DXF üretme, profil kesim listesi ve sac yerleşimi.',
-      dosyalar: { tam: 'index.html', sade: 'index-sade.html' } },
+      dosyalar: { tam: 'index.html' } },
     // 06.11.2026 — AHU Studio Light: DXF -> Otomatik Doldur -> sac / profil / plastik Excel'i (hesap sunucuda, işlem 'light')
     { id: 'ahulight', renk: '#36c5d6', ad: 'AHU Studio Light', aciklama: "Santral DXF'lerini yükleyin: kapaklar otomatik doldurulur, sac · profil · plastik analizi Excel olarak iner.", dosyalar: { tek: 'araclar/ahu-light.html' } },
     // Araçlarım (08.10.2026) — yalnız yönetici açar (dosya_izni bu adları vermez)

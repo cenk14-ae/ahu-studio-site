@@ -286,7 +286,8 @@
         '<td data-e="Demo">' + onay('demo', l.demo, 'Demo', 'Demo: arayüzü kullanır, Excel / DXF / dosya indiremez') + '</td>' +
         (yoneticiler.has(l.user_id)
           ? '<td data-e="Rol">' + hap('vurgu', 'ayar', 'Yönetici') + '<input type="hidden" data-alan="surum" value="tam"></td>'
-          : '<td data-e="Rol"><select class="pt-secim y-kucuk" data-alan="surum"><option value="sade"' + (l.surum === 'sade' ? ' selected' : '') + '>Normal — sade sürüm</option><option value="tam"' + (l.surum === 'tam' ? ' selected' : '') + '>Pro — tam sürüm</option></select></td>') +
+          // Sade sürüm siteden kalktı (31.12.2026): sürüm seçimi yok, kayıtlı değer Kaydet'te AYNEN geri yazılır (yükseltilmez)
+          : '<td data-e="Rol">' + (l.surum === 'tam' ? hap('iyi', 'onay', 'Pro') : hap('uyari', 'bilgi', 'Özel')) + '<input type="hidden" data-alan="surum" value="' + kac(l.surum) + '"></td>') +
         '<td data-e="Bitiş" class="y-bitis"><input class="pt-girdi y-kucuk" type="date" data-alan="bitis" value="' + (l.bitis || '') + '"> <button class="pt-dugme pt-dugme-sade pt-dugme-k" data-is="yil" type="button" title="Bitişe 1 yıl ekle">+1 yıl</button></td>' +
         (l.notOkundu
           ? '<td data-e="Not"><input class="pt-girdi y-kucuk" data-alan="notlar" value="' + kac(l.notlar) + '" placeholder="—"></td>'
@@ -516,8 +517,7 @@
 
   // --- program dosyaları (özel kova)
   const DOSYA_ACIKLAMA = {
-    tam:  ['Tam sürüm', 'Pro kullanıcılar ve yönetici açar'],
-    sade: ['Sade sürüm', 'Normal kullanıcılar açar (gizli imalat modu yok)']
+    tam:  ['AHU Studio', 'Pro kullanıcılar ve yönetici açar']
   };
   async function dosyalariCiz(){
     const { data } = await sb.storage.from(A.KOVA).list('', { limit: 100 });

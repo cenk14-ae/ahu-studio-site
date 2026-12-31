@@ -11,6 +11,7 @@
      sırayla iniyordu (stil ve yazı tipi de onları bekliyordu). Burada hepsi AYNI ANDA istenir; çalışma sırası ve yeri değişmez
      (betikler aşağıdaki yerlerinde çalışır). Betik/stil eklenir ya da ?v= damgası değişirse buradaki satır da AYNI değerle
      güncellenir (yoksa iki kez iner); integrity taşıyan satır aşağıdaki <script> ile aynı integrity/crossorigin'i taşır. -->
+<link rel="preload" as="script" href="yonetim-kapi.js?v=20261231a">
 <link rel="preload" as="script" href="cerceve-kalkan.js?v=20261108a">
 <link rel="preload" as="script" href="ios-yakinlik.js?v=20261203a">
 <link rel="preload" as="style" href="tema/point-tema-yazi.css?v=20261202a">
@@ -28,10 +29,11 @@
 <!-- SAYFA KORUMASI: başka bir site bu sayfayı çerçeve içine alamaz (tıklama tuzağı). Pages güvenlik başlığı
      veremediği için JS ile: çerçevedeyse görünmez kalır ve kendi adresine kaçar. -->
 <style id="cerceve-kalkan">html{display:none!important}</style>
+<script src="yonetim-kapi.js?v=20261231a"></script>
 <script src="cerceve-kalkan.js?v=20261108a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="ios-yakinlik.js?v=20261203a"></script>
-<title>ALTINAY · Yönetim</title>
+<title>ALTINAY</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <!-- POINT TEMA 1.4 (02.12.2026, Cenk: «tasarım klasöründeki temayı tamamıyla bizim siteye uygula, teması animasyonu vs

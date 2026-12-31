@@ -484,8 +484,7 @@
     // rpc tembeldir: then() bağlanmazsa istek HİÇ gitmez
     try { sb.rpc('giris_kaydet').then(function(){}, function(){}); d = await durumSor(); }
     catch (e) { $('lisans_baslik').textContent = 'Bağlantı hatası'; mesaj(hataMetni(e), 'hata'); $('yenile').hidden = false; perdeKaldir(); return; }
-    $('yonetim_bag').hidden = !d.yonetici;
-    $('menu_yonetim').hidden = !d.yonetici;
+    yonetimGoster(d);
 
     if (!d.gecerli) {
       if (d.aktif && d.bitis && d.demo) {
@@ -1071,8 +1070,7 @@
     // 02.12.2026 POINT TEMA (Cenk: «tasarım klasöründeki temayı tamamıyla bizim siteye uygula … sadece parola ile giriş
     // ekranımız değişmesin»): ana sayfa temanın cam plakalarını taşır (23.12.2026: arkasında yine girişteki kozmik arka plan);
     // kartların açılış hareketi temanın data-pt-acilis kaydırmasıdır (Efekt.giris opaklık animasyonu cam bulanıklığını bozar).
-    $('ana_yonetim_bolum').hidden = !d.yonetici;
-    $('ana_ray_yonetim').hidden = !d.yonetici;
+    yonetimGoster(d);
     $('giris_sahne').hidden = true; arkaPlan(false);
     $('ana_sayfa').hidden = false;
     siteTemaAc($('ana_sayfa'));
@@ -1088,11 +1086,70 @@
     izinli = izinli.slice().sort((x, y) => x.ad.localeCompare(y.ad, 'tr', { sensitivity: 'base' }));
     ANA = { oturum, d, izinli };
     SIRA.oturum = oturum; SIRA.varsayilan = izinli.map(p => p.id);
-    $('sira_dugme').hidden = izinli.length < 2;
+    $('sira_dugme').hidden = izinli.length < 2 || kapaliMi(d);
     FAV.liste = favOku(oturum);
+    if (d.yonetici && KAPI) FAV.hepsi = true;   // kapı açılınca yalnız seçilenler değil hepsi
     GRUP.liste = grupOku(oturum);
     kartlariCiz();
   }
+  // GİZLİ KAPI (31.12.2026) — Cenk: ana ekran ve yönetim girişi kapalı dursun, «sadece seçtiğim uygulamalar gözükebilmeli».
+  // Yönetici hesabında ana sayfa HER açılışta kapalı başlar: yalnız ☆ seçilenler çizilir (ötekiler belgeye hiç yazılmaz), «Tümü»,
+  // «Düzenle» ve Yönetim'in bütün girişleri yoktur. Ana sayfada boştayken kod yazılınca açılır, yeniden yazılınca kapanır (AHU
+  // Studio'daki kapıyla aynı kural). Telefonda klavye olmadığı için başlığa 5 kez dokununca kutu çıkar. Bu yalnız EKRANI gizler;
+  // asıl yetki yine sunucudadır (RLS + yonetici_mi). Öteki kullanıcılarda hiçbir şey değişmez.
+  // yonetim.html bayrağı yonetim-kapi.js okur: ana sayfa her yüklendiğinde silinir → panele yalnız açık kapıdan girilir.
+  const KAPI_SOZ = 'admincenk';
+  let KAPI = false, kapiTampon = '', kapiDokunus = [];
+  const kapaliMi = d => !!(d && d.yonetici) && !KAPI;
+  const gorunenler = () => kapaliMi(ANA.d) ? ANA.izinli.filter(p => FAV.liste.indexOf(p.id) >= 0) : ANA.izinli;
+  const kapiSade = s => String(s).replace(/[İIı]/g, 'i').toLowerCase();   // büyük harf kilidi + Türkçe klavye
+  function kapiYaz(acik_){
+    KAPI = acik_;
+    try { if (acik_) sessionStorage.setItem('ahu_kapi', '1'); else sessionStorage.removeItem('ahu_kapi'); } catch (e) {}
+  }
+  kapiYaz(false);
+  function yonetimGoster(d){
+    const gizle = !d.yonetici || !KAPI;
+    ['yonetim_bag', 'menu_yonetim', 'ana_yonetim_bolum', 'ana_ray_yonetim'].forEach(id => { $(id).hidden = gizle; });
+  }
+  function kapiCiz(){
+    if (!KAPI) duzenModu(false);
+    grupKapat();
+    yonetimGoster(ANA.d);
+    if (!$('ana_sayfa').hidden) anaSayfa(ANA.oturum, ANA.d, ANA.izinli);
+  }
+  const kapiYeri = () => !!(ANA && ANA.d.yonetici) && !$('ana_sayfa').hidden;
+  document.addEventListener('keydown', e => {
+    const h = e.target;
+    if (!kapiYeri() || e.ctrlKey || e.metaKey || e.altKey || !e.key || e.key.length !== 1) return;
+    if (h && (/^(INPUT|TEXTAREA|SELECT)$/.test(h.tagName) || h.isContentEditable)) return;
+    kapiTampon = (kapiTampon + kapiSade(e.key)).slice(-KAPI_SOZ.length);
+    if (kapiTampon === KAPI_SOZ) { kapiTampon = ''; kapiYaz(!KAPI); kapiCiz(); }
+  });
+  $('ana_programlar_baslik').addEventListener('click', () => {
+    if (!kapiYeri() || $('kapi_kutu')) return;
+    const z = Date.now();
+    kapiDokunus = kapiDokunus.filter(x => z - x < 3000).concat(z);
+    if (kapiDokunus.length < 5) return;
+    kapiDokunus = [];
+    const k = document.createElement('input');
+    k.id = 'kapi_kutu'; k.className = 'pt-girdi'; k.type = 'text'; k.autocomplete = 'off'; k.spellcheck = false;
+    k.setAttribute('autocapitalize', 'none'); k.setAttribute('autocorrect', 'off'); k.setAttribute('aria-label', 'Kod');
+    k.style.cssText = 'max-width:220px;margin-top:8px;-webkit-text-security:disc';   // yazılan nokta görünür
+    let bitti = false;
+    const kapat = () => { if (!bitti) { bitti = true; k.remove(); } };
+    k.addEventListener('input', () => { if (kapiSade(k.value.trim()) === KAPI_SOZ) { kapat(); kapiYaz(!KAPI); kapiCiz(); } });
+    k.addEventListener('blur', kapat);
+    k.addEventListener('keydown', e => { if (e.key === 'Escape') kapat(); });
+    $('ana_programlar_baslik').after(k); k.focus();
+  });
+  // Yönetim YENİ SEKMEDE açılırsa (Ctrl / orta tuş) sessionStorage taşınmaz: 30 sn geçerli tek kullanımlık geçiş bırakılır
+  document.addEventListener('pointerdown', e => {
+    if (KAPI && e.target.closest && e.target.closest('a[href="yonetim.html"]')) { try { localStorage.setItem('ahu_kapi_gecis', String(Date.now())); } catch (x) {} }
+  });
+  // Geri tuşuyla bellekten dönen sayfa da kapalı gelir
+  window.addEventListener('pageshow', e => { if (e.persisted && KAPI && ANA) { kapiYaz(false); kapiCiz(); } });
+
   // Kart HTML'i (program) — ana sayfada ve grup penceresinde aynı
   const kacH = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function programKartHtml(p, d, grupta){
@@ -1114,8 +1171,8 @@
   // Ana sayfa öğeleri: grupta olmayan programlar + gruplar (en az 2 izinli üyesi olan). Sıra: kart_sirasi (grup kimlikleri dahil);
   // sırada olmayan grup ilk üyesinin yerinde durur.
   function ogeler(){
-    const izin = new Map(ANA.izinli.map(p => [p.id, p])), sira = siraOku(SIRA.oturum) || [];
-    const sirali = siraUygula(ANA.izinli, sira), gorulen = new Set(), uyeGrup = new Map();
+    const L = gorunenler(), izin = new Map(L.map(p => [p.id, p])), sira = siraOku(SIRA.oturum) || [];
+    const sirali = siraUygula(L, sira), gorulen = new Set(), uyeGrup = new Map();
     GRUP.liste.forEach(g => {
       const uyeler = (g.kartlar || []).filter(id => izin.has(id) && !gorulen.has(id)).map(id => izin.get(id));
       if (uyeler.length >= 2) { const o = { tur: 'g', id: g.id, g, uyeler }; uyeler.forEach(p => { gorulen.add(p.id); uyeGrup.set(p.id, o); }); }
@@ -1334,7 +1391,7 @@
   }
   function grupAc(gid, adOdak){
     const g = grupBul(gid); if (!g || !ANA) return;
-    const izin = new Map(ANA.izinli.map(p => [p.id, p])), uyeler = g.kartlar.map(id => izin.get(id)).filter(Boolean);
+    const izin = new Map(gorunenler().map(p => [p.id, p])), uyeler = g.kartlar.map(id => izin.get(id)).filter(Boolean);
     const duzen = $('ana_programlar').classList.contains('duzen');
     let p = $('grup_pencere');
     if (!p) {
@@ -1395,7 +1452,8 @@
     const duzen = $('ana_programlar').classList.contains('duzen'), K = kartlar();
     const izinIds = new Set(ANA ? ANA.izinli.map(p => p.id) : K.map(k => k.dataset.id));
     const favSay = FAV.liste.filter(id => izinIds.has(id)).length;
-    const suz = favSay > 0 && !FAV.hepsi && !duzen;
+    const kapali = !!ANA && kapaliMi(ANA.d);   // GİZLİ KAPI: yalnız seçilenler zaten çizildi; süzme, düğme ve «Favorilerim» adı yok
+    const suz = favSay > 0 && !FAV.hepsi && !duzen && !kapali;
     K.forEach(k => {
       const g = k.classList.contains('pgrup') && grupBul(k.dataset.id);
       const f = g ? g.kartlar.some(id => FAV.liste.indexOf(id) >= 0) : FAV.liste.indexOf(k.dataset.id) >= 0, y = k.querySelector('.pkart-yildiz');
@@ -1404,7 +1462,7 @@
       if (y) { y.textContent = f ? '★' : '☆'; y.setAttribute('aria-pressed', f ? 'true' : 'false'); }
     });
     const d = $('fav_dugme');
-    d.hidden = duzen || !favSay;
+    d.hidden = duzen || !favSay || kapali;
     d.textContent = FAV.hepsi ? '★ Yalnız favoriler' : 'Tümü (' + izinIds.size + ')';
     $('ana_programlar_baslik').textContent = suz ? 'Favorilerim' : 'Programlar';
   }
